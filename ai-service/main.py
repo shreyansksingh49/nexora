@@ -2,20 +2,22 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-import joblib
 
+from portable_model import PortableModel
 from scam_detector import detect_scam
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "scamshield_model.pkl"
+MODEL_PATH = BASE_DIR / "scamshield_model.json"
+
 
 if not MODEL_PATH.is_file():
     raise RuntimeError(
-        "Model file missing. Train the model first."
+        "Portable model missing. Run portable_model.py first."
     )
 
-model = joblib.load(MODEL_PATH)
+
+model = PortableModel.load(MODEL_PATH)
 
 classes = list(model.classes_)
 
@@ -28,8 +30,8 @@ legitimate_index = classes.index("legitimate")
 
 app = FastAPI(
     title="ScamShield AI Engine",
-    description="Hybrid ML and rule-based scam detection",
-    version="5.0.0"
+    description="Portable hybrid ML scam detection",
+    version="5.1.0"
 )
 
 
@@ -42,11 +44,13 @@ class PredictionRequest(BaseModel):
 
 @app.get("/")
 def home():
+
     return {
         "message": "ScamShield AI Engine is running!",
-        "version": "5.0.0",
+        "version": "5.1.0",
         "model_loaded": True,
-        "detection_type": "Hybrid",
+        "runtime": "portable-python",
+        "detection_type": "hybrid",
         "demo": True,
     }
 
@@ -62,19 +66,19 @@ def predict(request: PredictionRequest):
             detail="Message cannot be empty"
         )
 
-    # Machine learning analysis
+    # ML analysis
 
-    prediction = str(model.predict([message])[0])
+    prediction = model.predict([message])[0]
 
     probabilities = model.predict_proba([message])[0]
 
     scam_score = round(
-        float(probabilities[scam_index]) * 100,
+        probabilities[scam_index] * 100,
         2
     )
 
     legitimate_score = round(
-        float(probabilities[legitimate_index]) * 100,
+        probabilities[legitimate_index] * 100,
         2
     )
 
@@ -91,11 +95,12 @@ def predict(request: PredictionRequest):
     sensitive_request = rule_result["sensitive_request"]
 
     if ml_flagged:
+
         indicators.append(
             "ML classifier flagged the message"
         )
 
-    # Hybrid risk assessment
+    # Hybrid decision
 
     if (
         sensitive_request
@@ -137,6 +142,7 @@ def predict(request: PredictionRequest):
         "ml_legitimate_score": legitimate_score,
         "rule_verdict": rule_result["verdict"],
         "detection_type": "hybrid",
+        "runtime": "portable-python",
         "indicators": indicators,
         "explanation": explanation,
         "demo": True,
