@@ -1,29 +1,195 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import ScreenshotScanner from "./ScreenshotScanner";
+import ScanHistory, { useScanHistory } from "./ScanHistory";
+
+const API_URL = "http://localhost:5000";
+
+const riskLabels = {
+  HIGH_RISK: { text: "High Risk", color: "high" },
+  MEDIUM_RISK: { text: "Medium Risk", color: "medium" },
+  LOW_RISK: { text: "Low Risk", color: "low" },
+};
+
+function AnalysisContent({ result }) {
+  const risk = riskLabels[result.verdict] || {
+    text: "Uncertain",
+    color: "neutral",
+  };
+
+  return (
+    <>
+      {result.demo && (
+        <p className="prototype">
+          Prototype analysis — not a verified verdict
+        </p>
+      )}
+
+      <div className={`risk-card ${risk.color}`}>
+        <small>Risk assessment</small>
+        <h2>{risk.text}</h2>
+      </div>
+
+      <p>{result.explanation}</p>
+
+      <h3>Detected warning signs</h3>
+
+      {result.indicators?.length > 0 ? (
+        <ul className="indicators">
+          {result.indicators.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">
+          No specific warning signs detected.
+        </p>
+      )}
+
+      <p className="privacy-note">
+        A low-risk result does not guarantee safety.
+      </p>
+    </>
+  );
+}
 
 function App() {
+  const [route, setRoute] = useState(
+    () => window.location.hash
+  );
+
+  const [mode, setMode] = useState("message");
   const [message, setMessage] = useState("");
+  const [url, setUrl] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [ocrBusy, setOcrBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const {
+    history,
+    addScan,
+    clearHistory,
+    storageError,
+  } = useScanHistory();
+
+  const dialogRef = useRef(null);
+
+  const isHistoryPage = route === "#history";
+  const isMessageMode = mode === "message";
+  const busy = loading || ocrBusy;
+
+  useEffect(() => {
+    function handleNavigation() {
+      setRoute(window.location.hash);
+    }
+
+    window.addEventListener("hashchange", handleNavigation);
+
+    return () => {
+      window.removeEventListener(
+        "hashchange",
+        handleNavigation
+      );
+    };
+  }, []);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (route === "#history" || route === "") {
+        window.scrollTo({
+          top: 0,
+          behavior: "instant",
+        });
+      } else {
+        document
+          .getElementById(route.slice(1))
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [route]);
+
+  useEffect(() => {
+    if (isHistoryPage && dialogRef.current?.open) {
+      dialogRef.current.close();
+    }
+  }, [isHistoryPage]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const mobile = window.matchMedia("(max-width: 768px)");
+
+    function syncDialog() {
+      if (!dialog) return;
+
+      if (
+        result &&
+        mobile.matches &&
+        window.location.hash !== "#history"
+      ) {
+        if (!dialog.open) dialog.showModal();
+      } else if (dialog.open) {
+        dialog.close();
+      }
+    }
+
+    syncDialog();
+
+    mobile.addEventListener("change", syncDialog);
+
+    return () => {
+      mobile.removeEventListener("change", syncDialog);
+    };
+  }, [result]);
+
+  function clearResult() {
+    setResult(null);
+    setError("");
+  }
+
+  function updateMessage(value) {
+    setMessage(value);
+    clearResult();
+  }
+
+  function updateUrl(value) {
+    setUrl(value);
+    clearResult();
+  }
+
+  function changeMode(value) {
+    setMode(value);
+    clearResult();
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    const value = isMessageMode ? message : url;
+
+    if (busy || !value.trim()) return;
+
     setLoading(true);
-    setResult(null);
-    setError("");
+    clearResult();
+
+    const endpoint = isMessageMode
+      ? "/api/scan/message"
+      : "/api/scan/url";
+
+    const body = isMessageMode ? { message } : { url };
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/scan/message",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ message }),
-        }
-      );
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
 
       const data = await response.json();
 
@@ -32,6 +198,11 @@ function App() {
       }
 
       setResult(data);
+
+      addScan(
+        isMessageMode ? "Message" : "URL",
+        data.verdict
+      );
     } catch (err) {
       setError(err.message);
     } finally {
@@ -41,70 +212,295 @@ function App() {
 
   return (
     <>
-      <nav className="navbar">
-        <h2>ScamShield</h2>
-        <span>Digital Fraud Prevention</span>
-      </nav>
+      <header className="navbar">
+        <a className="brand" href="#">
+          Scam<span>Shield</span>
+        </a>
+
+        <nav>
+          <a
+            href="#scanner"
+            className={
+              !isHistoryPage && route !== "#guidance"
+                ? "active-nav"
+                : ""
+            }
+          >
+            Scanner
+          </a>
+
+          <a
+            href="#history"
+            className={isHistoryPage ? "active-nav" : ""}
+            aria-current={isHistoryPage ? "page" : undefined}
+          >
+            History
+          </a>
+
+          <a
+            href="#guidance"
+            className={
+              route === "#guidance" ? "active-nav" : ""
+            }
+          >
+            Safety Tips
+          </a>
+        </nav>
+      </header>
 
       <main className="container">
-        <h1>Think before you trust.</h1>
+        <div
+          className="scanner-page"
+          hidden={isHistoryPage}
+        >
+          <section className="hero">
+            <h1>
+              Think before <br />
+              <span>you trust.</span>
+            </h1>
 
-        <p className="subtitle">
-          Analyse suspicious messages before taking action.
-        </p>
-
-        <form className="scanner" onSubmit={handleSubmit}>
-          <h2>Message Scanner</h2>
-
-          <label htmlFor="message">
-            Enter suspicious message
-          </label>
-
-          <textarea
-            id="message"
-            placeholder="Paste your suspicious message here..."
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              setResult(null);
-              setError("");
-            }}
-            maxLength={5000}
-            disabled={loading}
-            required
-          />
-
-          <button disabled={!message.trim() || loading}>
-            {loading ? "Analysing..." : "Analyse Message"}
-          </button>
-        </form>
-
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {result && (
-          <section className="result" role="status">
-            <h3>Analysis Result</h3>
-
-            {result.demo && <p>Prototype mode — not a verified fraud verdict</p>}
-
-            <h4>{result.verdict.replaceAll("_", " ")}</h4>
-
-            <p>{result.explanation}</p>
-
-            {result.indicators?.length > 0 && (
-              <ul>
-                {result.indicators.map((item, index) => (
-                  <li key={index}>{item}</li>
-                ))}
-              </ul>
-            )}
+            <p>
+              Analyse suspicious messages and links before
+              you click, reply or pay.
+            </p>
           </section>
+
+          <div className="workspace" id="scanner">
+            <form className="panel" onSubmit={handleSubmit}>
+              <div className="scanner-tabs">
+                <button
+                  type="button"
+                  className={isMessageMode ? "active" : ""}
+                  aria-pressed={isMessageMode}
+                  disabled={busy}
+                  onClick={() => changeMode("message")}
+                >
+                  Message
+                </button>
+
+                <button
+                  type="button"
+                  className={!isMessageMode ? "active" : ""}
+                  aria-pressed={!isMessageMode}
+                  disabled={busy}
+                  onClick={() => changeMode("url")}
+                >
+                  URL / Link
+                </button>
+              </div>
+
+              <h2>
+                {isMessageMode
+                  ? "Message Scanner"
+                  : "URL Scanner"}
+              </h2>
+
+              {isMessageMode ? (
+                <>
+                  <p className="muted">
+                    Check suspicious SMS and WhatsApp messages.
+                  </p>
+
+                  <ScreenshotScanner
+                    onExtract={updateMessage}
+                    onBusyChange={setOcrBusy}
+                    disabled={loading}
+                  />
+
+                  <textarea
+                    aria-label="Suspicious message"
+                    placeholder="Paste your message here..."
+                    value={message}
+                    onChange={(e) =>
+                      updateMessage(e.target.value)
+                    }
+                    maxLength={5000}
+                    disabled={busy}
+                    required
+                  />
+
+                  <div className="input-tools">
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() =>
+                        updateMessage(
+                          "Your bank account will be blocked. Update KYC immediately."
+                        )
+                      }
+                    >
+                      Try an example
+                    </button>
+
+                    <span>{message.length}/5000</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="muted">
+                    Check a suspicious link for warning signs
+                    without opening the website.
+                  </p>
+
+                  <input
+                    type="url"
+                    className="url-input"
+                    aria-label="Suspicious URL"
+                    placeholder="https://example.com"
+                    value={url}
+                    maxLength={2048}
+                    disabled={busy}
+                    onChange={(e) =>
+                      updateUrl(e.target.value)
+                    }
+                    required
+                  />
+
+                  <div className="input-tools">
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() =>
+                        updateUrl("http://192.0.2.1/verify")
+                      }
+                    >
+                      Try an example
+                    </button>
+                  </div>
+                </>
+              )}
+
+              <button
+                className="primary-button"
+                disabled={
+                  busy ||
+                  !(isMessageMode ? message : url).trim()
+                }
+              >
+                {loading
+                  ? "Analysing..."
+                  : isMessageMode
+                  ? "Analyse Message →"
+                  : "Analyse URL →"}
+              </button>
+
+              {result && (
+                <button
+                  type="button"
+                  className="view-result"
+                  onClick={() =>
+                    dialogRef.current.showModal()
+                  }
+                >
+                  View last result
+                </button>
+              )}
+
+              <p className="privacy-note">
+                Never enter real passwords, OTPs or bank details.
+              </p>
+
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+            </form>
+
+            <section
+              className="panel desktop-report"
+              aria-live="polite"
+            >
+              <h2>Analysis Report</h2>
+
+              {!result ? (
+                <div className="empty-state">
+                  <div className="scan-orb">
+                    <div className="orb-core" />
+                  </div>
+
+                  <h3>
+                    {loading
+                      ? "Analysing..."
+                      : "Ready to scan"}
+                  </h3>
+
+                  <p className="muted">
+                    Your risk assessment will appear here.
+                  </p>
+                </div>
+              ) : (
+                <AnalysisContent result={result} />
+              )}
+            </section>
+          </div>
+
+          <section id="guidance" className="guidance">
+            <h2>Stay protected.</h2>
+
+            <div className="tips">
+              <article>
+                <h3>Never share OTPs</h3>
+                <p>
+                  Keep verification codes and passwords private.
+                </p>
+              </article>
+
+              <article>
+                <h3>Verify the sender</h3>
+                <p>
+                  Use official websites and contact numbers.
+                </p>
+              </article>
+
+              <article>
+                <h3>Pause before paying</h3>
+                <p>
+                  Be careful when someone pressures you to pay.
+                </p>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        {isHistoryPage && (
+          <div className="history-page">
+            <a className="back-link" href="#scanner">
+              ← Back to Scanner
+            </a>
+
+            <ScanHistory
+              history={history}
+              clearHistory={clearHistory}
+              storageError={storageError}
+            />
+          </div>
         )}
       </main>
+
+      <dialog
+        ref={dialogRef}
+        className="result-dialog"
+        aria-labelledby="dialog-title"
+      >
+        <h2 id="dialog-title">Analysis Report</h2>
+
+        {result && <AnalysisContent result={result} />}
+
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => dialogRef.current.close()}
+        >
+          Okay, understood
+        </button>
+      </dialog>
+
+      <footer>
+        ScamShield · Digital Fraud Prevention
+      </footer>
     </>
   );
 }

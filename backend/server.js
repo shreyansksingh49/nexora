@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import { isIP } from "node:net";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/health", (req, res) => {
     });
 });
 
+// Message scanner
 app.post("/api/scan/message", async (req, res) => {
     const { message } = req.body ?? {};
 
@@ -60,6 +62,90 @@ app.post("/api/scan/message", async (req, res) => {
 
         res.status(503).json({
             error: "Detection engine unavailable. Please try again."
+        });
+    }
+});
+
+// URL scanner
+app.post("/api/scan/url", (req, res) => {
+    const { url } = req.body ?? {};
+
+    if (typeof url !== "string" || !url.trim()) {
+        return res.status(400).json({
+            error: "URL is required"
+        });
+    }
+
+    if (url.length > 2048) {
+        return res.status(400).json({
+            error: "URL is too long"
+        });
+    }
+
+    try {
+        const parsed = new URL(url.trim());
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+            return res.status(400).json({
+                error: "Enter a valid HTTP or HTTPS URL"
+            });
+        }
+
+        const hostname = parsed.hostname
+            .toLowerCase()
+            .replace(/\.$/, "");
+
+        const indicators = [];
+
+        const shorteners = [
+            "bit.ly",
+            "tinyurl.com",
+            "t.co",
+            "is.gd",
+            "cutt.ly"
+        ];
+
+        if (parsed.protocol === "http:") {
+            indicators.push("Insecure HTTP connection");
+        }
+
+        if (isIP(hostname.replace(/^\[|\]$/g, ""))) {
+            indicators.push("URL uses an IP address instead of a domain");
+        }
+
+        if (parsed.username || parsed.password) {
+            indicators.push("URL contains embedded credentials");
+        }
+
+        if (shorteners.includes(hostname)) {
+            indicators.push("Shortened URL hides the final destination");
+        }
+
+        if (hostname.split(".").some(part => part.startsWith("xn--"))) {
+            indicators.push("Internationalized domain requires verification");
+        }
+
+        if (parsed.port) {
+            indicators.push("URL uses a non-standard port");
+        }
+
+        res.json({
+            verdict: indicators.length > 0
+                ? "MEDIUM_RISK"
+                : "LOW_RISK",
+
+            indicators,
+
+            explanation: indicators.length > 0
+                ? "Potential URL warning signs detected. Verify the destination independently."
+                : "No configured URL warning signs were detected. This does not guarantee safety.",
+
+            demo: true
+        });
+
+    } catch {
+        res.status(400).json({
+            error: "Invalid URL format"
         });
     }
 });
