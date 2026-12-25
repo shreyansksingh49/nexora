@@ -1,3 +1,4 @@
+import reputationRouter from "./reputationRoutes.js";
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -149,6 +150,8 @@ app.post("/api/scan/url", (req, res) => {
         });
     }
 });
+
+app.use("/api/reputation", reputationRouter);
 
 app.listen(5000, () => {
     console.log("ScamShield backend running on port 5000");

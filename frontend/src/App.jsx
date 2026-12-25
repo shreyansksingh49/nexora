@@ -1,56 +1,10 @@
+import CommunityPage from "./CommunityPage";
+import AnalysisContent from "./AnalysisContent";
 import { useState, useEffect, useRef } from "react";
 import ScreenshotScanner from "./ScreenshotScanner";
 import ScanHistory, { useScanHistory } from "./ScanHistory";
 
 const API_URL = "http://localhost:5000";
-
-const riskLabels = {
-  HIGH_RISK: { text: "High Risk", color: "high" },
-  MEDIUM_RISK: { text: "Medium Risk", color: "medium" },
-  LOW_RISK: { text: "Low Risk", color: "low" },
-};
-
-function AnalysisContent({ result }) {
-  const risk = riskLabels[result.verdict] || {
-    text: "Uncertain",
-    color: "neutral",
-  };
-
-  return (
-    <>
-      {result.demo && (
-        <p className="prototype">
-          Prototype analysis — not a verified verdict
-        </p>
-      )}
-
-      <div className={`risk-card ${risk.color}`}>
-        <small>Risk assessment</small>
-        <h2>{risk.text}</h2>
-      </div>
-
-      <p>{result.explanation}</p>
-
-      <h3>Detected warning signs</h3>
-
-      {result.indicators?.length > 0 ? (
-        <ul className="indicators">
-          {result.indicators.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="muted">
-          No specific warning signs detected.
-        </p>
-      )}
-
-      <p className="privacy-note">
-        A low-risk result does not guarantee safety.
-      </p>
-    </>
-  );
-}
 
 function App() {
   const [route, setRoute] = useState(
@@ -75,6 +29,7 @@ function App() {
   const dialogRef = useRef(null);
 
   const isHistoryPage = route === "#history";
+  const isCommunityPage = route === "#community";
   const isMessageMode = mode === "message";
   const busy = loading || ocrBusy;
 
@@ -95,7 +50,7 @@ function App() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      if (route === "#history" || route === "") {
+      if (route === "#history" || route === "#community" || route === "") {
         window.scrollTo({
           top: 0,
           behavior: "instant",
@@ -114,10 +69,10 @@ function App() {
   }, [route]);
 
   useEffect(() => {
-    if (isHistoryPage && dialogRef.current?.open) {
+    if ((isHistoryPage || isCommunityPage) && dialogRef.current?.open) {
       dialogRef.current.close();
     }
-  }, [isHistoryPage]);
+  }, [isHistoryPage, isCommunityPage]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -129,7 +84,7 @@ function App() {
       if (
         result &&
         mobile.matches &&
-        window.location.hash !== "#history"
+        !["#history", "#community"].includes(window.location.hash)
       ) {
         if (!dialog.open) dialog.showModal();
       } else if (dialog.open) {
@@ -197,7 +152,12 @@ function App() {
         throw new Error(data.error || "Analysis failed");
       }
 
-      setResult(data);
+      setResult({
+        ...data,
+        scanInput: value,
+        scanType: isMessageMode ? "Message" : "URL",
+        scannedAt: new Date().toISOString(),
+      });
 
       addScan(
         isMessageMode ? "Message" : "URL",
@@ -221,7 +181,7 @@ function App() {
           <a
             href="#scanner"
             className={
-              !isHistoryPage && route !== "#guidance"
+              !isHistoryPage && !isCommunityPage && route !== "#guidance"
                 ? "active-nav"
                 : ""
             }
@@ -245,13 +205,20 @@ function App() {
           >
             Safety Tips
           </a>
-        </nav>
+        <a
+  href="#community"
+  className={isCommunityPage ? "active-nav" : ""}
+  aria-current={isCommunityPage ? "page" : undefined}
+>
+  Community
+</a>
+</nav>
       </header>
 
       <main className="container">
         <div
           className="scanner-page"
-          hidden={isHistoryPage}
+          hidden={isHistoryPage || isCommunityPage}
         >
           <section className="hero">
             <h1>
@@ -478,7 +445,10 @@ function App() {
             />
           </div>
         )}
-      </main>
+      <div className="community-route" hidden={!isCommunityPage}>
+  <CommunityPage />
+</div>
+</main>
 
       <dialog
         ref={dialogRef}
