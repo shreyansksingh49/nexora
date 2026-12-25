@@ -1,3 +1,4 @@
+
 import re
 
 
@@ -42,7 +43,6 @@ def detect_sensitive_request(text):
     for clause in clauses:
         for pattern in (FORWARD, REVERSE):
             for match in pattern.finditer(clause):
-
                 before = clause[:match.start("action")]
                 after = clause[match.end("action"):]
 
@@ -86,7 +86,34 @@ def detect_scam(message: str) -> dict:
             "transfer money",
             "processing fee",
             "pay registration fee",
+            "registration fee",
+            "joining fee",
+            "clearance fee",
+            "release fee",
+            "pay a fee",
+            "payment required",
             "paise bhejo",
+            "pahle paise do",
+            "fees jama karo",
+        ],
+
+        "Suspicious job offer": [
+            "work-from-home job",
+            "work from home job",
+            "guaranteed job",
+            "earn daily income",
+            "job registration",
+            "online task",
+            "joining fee",
+            "registration fee",
+        ],
+
+        "Suspicious parcel request": [
+            "parcel is held",
+            "parcel held",
+            "parcel clearance",
+            "customs clearance fee",
+            "pay to release your parcel",
         ],
 
         "Suspicious link pattern": [
