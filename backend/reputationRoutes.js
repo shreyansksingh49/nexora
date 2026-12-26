@@ -1,3 +1,4 @@
+import {userLogins,userReports} from "./security.js";
 import {fileReport,mine} from "./moderation/evidence.js";
 import {moderation} from "./moderation/routes.js";
 import express from "express";
@@ -196,7 +197,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
 
 // Login
 
-router.post("/login", authLimiter, async (req, res, next) => {
+router.post("/login", authLimiter, userLogins, async (req, res, next) => {
   try {
     const username =
       typeof req.body?.username === "string"
@@ -252,6 +253,8 @@ router.post("/login", authLimiter, async (req, res, next) => {
       Date.now() + SESSION_DURATION
     );
 
+    // Retain the five newest sessions per account.
+    db.prepare("DELETE FROM auth_sessions WHERE user_id=? AND rowid NOT IN (SELECT rowid FROM auth_sessions WHERE user_id=? ORDER BY rowid DESC LIMIT 5)").run(user.id,user.id);
     res.json({
       success: true,
       token,
@@ -271,6 +274,11 @@ router.get("/me", requireAuth, (req, res) => {
   res.json({
     user: req.user,
   });
+});
+
+router.post("/logout-all",requireAuth,(req,res)=>{
+  db.prepare("DELETE FROM auth_sessions WHERE user_id=?").run(req.user.id);
+  res.json({success:true});
 });
 
 // Logout
@@ -296,6 +304,7 @@ router.post(
   "/report",
   requireAuth,
   reportLimiter,
+  userReports,
   express.json({type:"application/vnd.nexora-report+json",limit:"3300kb",inflate:false}),
   (req, res, next) => {
     try {
@@ -347,6 +356,7 @@ router.post(
 );
 
 router.use((error, req, res, next) => {
+  if(error.status===415)return res.status(415).json({error:"Unsupported encoding."});
   if(error.status===413)return res.status(413).json({error:"Screenshot too large."});
   if(error.status===400)return res.status(400).json({error:"Invalid request."});
   console.error("Reputation API error:", error.name);

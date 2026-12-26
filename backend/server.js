@@ -1,7 +1,7 @@
 import {dashboard} from "./moderation/page.js";
 import reputationRouter from "./reputationRoutes.js";
 import express from "express";
-import cors from "cors";
+import {secure,host,port} from "./security.js";
 import "dotenv/config";
 import { isIP } from "node:net";
 
@@ -10,8 +10,7 @@ const app = express();
 const AI_SERVICE_URL =
     process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
-app.use(cors({ origin: "http://localhost:5173" }));
-app.use(express.json({ limit: "32kb" }));
+secure(app);
 
 app.get("/health", (req, res) => {
     res.json({
@@ -22,6 +21,7 @@ app.get("/health", (req, res) => {
 
 // Message scanner
 app.post("/api/scan/message", async (req, res) => {
+    if(!req.is("application/json"))return res.status(415).json({error:"Send JSON."});
     const { message } = req.body ?? {};
 
     if (typeof message !== "string" || !message.trim()) {
@@ -70,6 +70,7 @@ app.post("/api/scan/message", async (req, res) => {
 
 // URL scanner
 app.post("/api/scan/url", (req, res) => {
+    if(!req.is("application/json"))return res.status(415).json({error:"Send JSON."});
     const { url } = req.body ?? {};
 
     if (typeof url !== "string" || !url.trim()) {
@@ -155,6 +156,6 @@ app.post("/api/scan/url", (req, res) => {
 app.use("/admin", dashboard);
 app.use("/api/reputation", reputationRouter);
 
-app.listen(5000, () => {
-    console.log("ScamShield backend running on port 5000");
+export const server=app.listen(port,host, () => {
+    console.log("NEXORA backend listening on",host,server.address().port);
 });

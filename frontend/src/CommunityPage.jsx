@@ -2,7 +2,8 @@ import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
 import { useState } from "react";
 
-const API = "http://localhost:5000/api/reputation";
+import { apiBase } from "./apiBase";
+const API = apiBase + "/api/reputation";
 
 async function request(endpoint, method, body, token) {
   const headers = {};

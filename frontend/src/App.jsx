@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import ScreenshotScanner from "./ScreenshotScanner";
 import ScanHistory, { useScanHistory } from "./ScanHistory";
 
-const API_URL = "http://localhost:5000";
+import { apiBase as API_URL } from "./apiBase";
 
 function App() {
   const [route, setRoute] = useState(
