@@ -1,4 +1,3 @@
-
 import re
 
 
@@ -9,7 +8,8 @@ CREDENTIAL = (
 
 ACTION = (
     r"(?:share|send|provide|tell|disclose|give|enter|"
-    r"bhejo|bhej\s+do|batao|bata\s+do)"
+    r"bhejo|bhej\s+do|batao|bata\s+do|"
+    r"bataiye|batayein|bata\s+den)"
 )
 
 FORWARD = re.compile(
@@ -78,6 +78,8 @@ def detect_scam(message: str) -> dict:
             "within 24 hours",
             "account will be blocked",
             "last warning",
+            "turant",
+            "bank account band hone wala hai",
         ],
 
         "Suspicious payment request": [
@@ -95,6 +97,8 @@ def detect_scam(message: str) -> dict:
             "paise bhejo",
             "pahle paise do",
             "fees jama karo",
+            "paise transfer karo",
+            "paise transfer kar do",
         ],
 
         "Suspicious job offer": [
@@ -114,6 +118,11 @@ def detect_scam(message: str) -> dict:
             "parcel clearance",
             "customs clearance fee",
             "pay to release your parcel",
+            "uw pakket is verzonden",
+            "volg uw zending",
+            "votre colis est au centre",
+            "suivre votre colis",
+            "appuyez sur le lien",
         ],
 
         "Suspicious link pattern": [
@@ -122,6 +131,10 @@ def detect_scam(message: str) -> dict:
             "verify-account",
             "login-verify",
             "claim-prize",
+            "bpostsorteercentrum",
+            "bpostibezorging",
+            "bpost/bezorging",
+            "bpost:sorteercentrum",
         ],
 
         "Prize or reward claim": [
