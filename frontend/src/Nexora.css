@@ -107,3 +107,28 @@
  .nx-shell .ocr-section{grid-template-columns:1fr}
  .nx-shell .guidance{margin:38px 0}
 }
+
+/* NEXORA mobile report */
+@media (max-width:768px){
+  .nx-track:not(.nx-quiet){height:240vh;height:240svh}
+  html:has(.nx-shell .result-dialog[open]),
+  body:has(.nx-shell .result-dialog[open]){overflow:hidden}
+  .nx-shell dialog.result-dialog[open]{
+    display:flex;flex-direction:column;gap:12px;overflow:hidden;
+    max-height:92vh;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding:16px 14px;
+    box-shadow:0 16px 44px #0008, inset 1px 1px 18px #a6d7ed0a;
+  }
+  .nx-shell .nx-mobile-report-body{
+    overflow-y:auto;overscroll-behavior:contain;min-height:0;
+    padding:2px 4px 6px;scrollbar-width:thin;scrollbar-color:#59707b transparent;
+  }
+  .nx-shell .result-dialog[open]>button:last-child{
+    flex:none;min-height:46px;margin:0;width:100%;
+  }
+  .nx-shell .nx-mobile-report-body :is(.risk-card,.model-insights){
+    margin-top:12px;padding:13px;
+  }
+  .nx-shell .nx-mobile-report-body .prototype{margin:10px 0}
+  .nx-shell .navbar nav a{display:inline-flex;align-items:center;min-height:44px}
+}

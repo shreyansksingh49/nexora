@@ -1,3 +1,4 @@
+import { ScanProgress } from "./NexoraFlow";
 import NexoraOrb from "./NexoraOrb";
 import "./Nexora.css";
 import CommunityPage from "./CommunityPage";
@@ -84,8 +85,7 @@ function App() {
       if (!dialog) return;
 
       if (
-        result &&
-        mobile.matches &&
+        result && window.location.hash !== "#home" && mobile.matches &&
         !["#history", "#community"].includes(window.location.hash)
       ) {
         if (!dialog.open) dialog.showModal();
@@ -130,6 +130,7 @@ function App() {
 
     if (busy || !value.trim()) return;
 
+    const nxScanStart = performance.now();
     setLoading(true);
     clearResult();
 
@@ -154,6 +155,7 @@ function App() {
         throw new Error(data.error || "Analysis failed");
       }
 
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, 2000 - (performance.now() - nxScanStart))));
       setResult({
         ...data,
         scanInput: value,
@@ -174,11 +176,13 @@ function App() {
 
   return (
     <div className="nx-shell">
+      {loading && route !== "#home" && !isHistoryPage && !isCommunityPage && <ScanProgress />}
       <header className="navbar">
-        <a className="brand" href="#">
+        <a className="brand" href={location.pathname.endsWith("preview.html") ? "#home" : "./preview.html#home"}>
           NEXORA
         </a>
 
+        <a className="nf-home" href={location.pathname.endsWith("preview.html") ? "#home" : "./preview.html#home"}>← Home</a>
         <nav>
           <a
             href="#scanner"
@@ -455,10 +459,11 @@ function App() {
         className="result-dialog"
         aria-labelledby="dialog-title"
       >
+        <div className="nx-mobile-report-body">
         <h2 id="dialog-title">Analysis Report</h2>
 
         {result && <AnalysisContent result={result} />}
-
+        </div>
         <button
           type="button"
           className="primary-button"

@@ -1,3 +1,4 @@
+import { ReportButton } from "./NexoraFlow";
 import { useState } from "react";
 import { jsPDF } from "jspdf";
 
@@ -467,13 +468,13 @@ export default function ReportDownload({ result }) {
         </small>
       )}
 
-      <button
+      <ReportButton
         type="button"
         className="report-download-button"
         onClick={downloadReport}
       >
         ↓ Download PDF Report
-      </button>
+      </ReportButton>
 
       {error && (
         <p className="error" role="alert">{error}</p>
