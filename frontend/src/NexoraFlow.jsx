@@ -46,22 +46,28 @@ export function ScanProgress({pdf=false}) {
   </dialog>
 }
 
-export function ReportButton({onClick,disabled,...props}) {
+export function ReportButton({onClick,disabled,prepare,...props}) {
   const [pending,setPending]=useState(false);
   const lock=useRef(false);
+  const [failed,setFailed]=useState(false);
   async function download(event){
     event.preventDefault();
     if(lock.current) return;
     lock.current=true;
     setPending(true);
     try{
-      await new Promise(resolve=>setTimeout(resolve,1500));
+      setFailed(false);
+      await Promise.all([prepare?.(), new Promise(resolve=>setTimeout(resolve,1500))]);
       await onClick(event);
+    } catch(error){
+      console.error(error);
+      setFailed(true);
     } finally {
       lock.current=false;
       setPending(false);
     }
   }
   return <><button {...props} disabled={pending || disabled} onClick={download}/>
+    {failed && <p role="alert">Could not create the PDF. Check your connection and retry.</p>}
     {pending && <ScanProgress pdf/>}</>;
 }

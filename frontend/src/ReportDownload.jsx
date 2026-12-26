@@ -1,6 +1,9 @@
 import { ReportButton } from "./NexoraFlow";
 import { useState } from "react";
-import { jsPDF } from "jspdf";
+let jsPDF;
+async function prepareNexoraPdf(){
+  if(!jsPDF) ({jsPDF}=await import("jspdf"));
+}
 
 const risks = {
   HIGH_RISK: {
@@ -468,7 +471,7 @@ export default function ReportDownload({ result }) {
         </small>
       )}
 
-      <ReportButton
+      <ReportButton prepare={prepareNexoraPdf}
         type="button"
         className="report-download-button"
         onClick={downloadReport}

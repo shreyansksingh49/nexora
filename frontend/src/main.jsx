@@ -3,7 +3,18 @@ import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useRef, useState } from "react";
 import "./index.css";
 import App from "./App";
-import LandingPage from "./LandingPage";
+import { lazy, Suspense, Component } from "react";
+import "./NexoraBoot.css";
+const LandingPage = lazy(() => import("./LandingPage"));
+class LandingBoundary extends Component {
+  state = {failed:false};
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){
+    return this.state.failed
+      ? <div className="nxb"><span>NEXORA</span><a style={{color:"inherit",letterSpacing:0}} href="#scanner">Open scanner →</a></div>
+      : this.props.children;
+  }
+}
 import { Journey, smooth } from "./Journey";
 import "./Journey.css";
 
@@ -78,7 +89,11 @@ function HomeJourney() {
   return (
     <Journey.Provider value={{progress, paused, quiet}}>
       <div className="nx-track" ref={track} onClick={skip}>
-        <div className="nx-stage"><LandingPage /></div>
+        <div className="nx-stage"><LandingBoundary>
+          <Suspense fallback={<div className="nxb" role="status" aria-label="Loading NEXORA"><img src="/nexora.svg" alt=""/>NEXORA</div>}>
+            <LandingPage />
+          </Suspense>
+        </LandingBoundary></div>
       </div>
       <div className="nf-overview" ref={scanner} tabIndex={-1}>
         <Overview />

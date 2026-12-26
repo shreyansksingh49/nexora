@@ -1,5 +1,8 @@
 import { useState, useRef } from "react";
-import { createWorker } from "tesseract.js";
+async function createWorker(...args) {
+  const ocr = await import("tesseract.js");
+  return ocr.createWorker(...args);
+}
 
 function ScreenshotScanner({
   onExtract,
