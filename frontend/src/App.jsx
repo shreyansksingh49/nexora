@@ -178,11 +178,11 @@ function App() {
     <div className="nx-shell">
       {loading && route !== "#home" && !isHistoryPage && !isCommunityPage && <ScanProgress />}
       <header className="navbar">
-        <a className="brand" href={location.pathname.endsWith("preview.html") ? "#home" : "./preview.html#home"}>
+        <a className="brand" href="#home">
           NEXORA
         </a>
 
-        <a className="nf-home" href={location.pathname.endsWith("preview.html") ? "#home" : "./preview.html#home"}>← Home</a>
+        <a className="nf-home" href="#home">← Home</a>
         <nav>
           <a
             href="#scanner"
