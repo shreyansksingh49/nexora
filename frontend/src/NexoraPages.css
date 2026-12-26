@@ -1,0 +1,83 @@
+.nx-shell .nx-pages {
+  --steel:#cbd8de; --rim:#ffffff1d; --sub:#abbac3; --pad:clamp(18px,3vw,36px);
+  margin:clamp(22px,4vw,54px) auto 64px; width:100%; max-width:1080px;
+  color:#e1e8eb; text-align:left; overflow-wrap:anywhere; scroll-margin-top:115px
+}
+.nx-pages :is(h1,h2,h3,p,ul){margin:0;padding:0}
+.nx-pages h1{font:400 clamp(36px,4vw,60px)/1.1 Arial,sans-serif;letter-spacing:-.055em;color:#e6ecee;margin:8px 0 13px}
+.nx-pages h2{font-size:clamp(21px,2vw,28px);font-weight:500;letter-spacing:-.035em;line-height:1.25}
+.nx-pages h3{font-size:18px;font-weight:500;letter-spacing:-.02em}
+.nx-pages p,.nx-pages small,.nx-pages time{color:var(--sub);line-height:1.6}
+.nx-pages .np-eyebrow{color:#b9ccd5;text-transform:uppercase;letter-spacing:.19em;font-size:11px;font-weight:600}
+.nx-pages .np-card{
+  border:1px solid transparent;border-radius:24px;min-width:0;padding:var(--pad);
+  background:linear-gradient(135deg,#1e262b,#14191d 55%,#171d21) padding-box,
+  linear-gradient(138deg,#617079,#293136 34%,#242a2e 72%,#455157) border-box;
+  box-shadow:0 16px 36px #0002
+}
+.nx-pages .np-head,.nx-pages .community-user{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.nx-shell .nx-pages :is(.np-secondary,.clear-history){
+  background:#1a2227;border:1px solid #46545b;color:#d5dfe4;border-radius:100px;
+  font:500 14px/1.4 Arial,sans-serif;padding:11px 19px;width:auto;white-space:nowrap
+}
+.nx-shell .nx-pages :is(.np-secondary,.clear-history):enabled:hover{background:#303c42}
+.nx-pages button:disabled{opacity:.55}
+.nx-pages .np-overview{margin:28px 0 20px;padding:18px}
+.nx-pages .np-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nx-pages [data-tone]{--tone:#c7d3db}
+.nx-pages [data-tone=HIGH_RISK]{--tone:#ee9a92}
+.nx-pages [data-tone=MEDIUM_RISK]{--tone:#e5c180}
+.nx-pages [data-tone=LOW_RISK]{--tone:#90cdb4}
+.nx-pages .np-totals button{background:transparent;border:1px solid transparent;border-radius:14px;color:var(--sub);text-align:left;padding:12px 15px;font-size:14px}
+.nx-pages .np-totals button:hover,.nx-pages .np-totals button[aria-pressed=true]{background:#ffffff08;border-color:#ffffff28}
+.nx-pages .np-totals b{display:block;font-size:clamp(26px,3vw,41px);font-weight:400;line-height:1.25;color:var(--tone);margin-top:4px;font-variant-numeric:tabular-nums}
+.nx-pages .np-meter{display:flex;gap:3px;background:#090c0f;height:4px;border-radius:8px;overflow:hidden;margin:18px 12px 6px}
+.nx-pages .np-meter i{background:var(--tone)}
+.nx-pages .np-switch{display:flex;padding:4px;background:#0c1013;border:1px solid var(--rim);border-radius:13px}
+.nx-pages .np-switch button{padding:9px 16px;border-radius:9px;border:1px solid transparent;background:none;color:var(--sub);font-size:14px}
+.nx-pages .np-switch button[aria-pressed=true]{background:linear-gradient(#303b42,#222a2f);border-color:#424e55;color:#edf1f4}
+.nx-pages .np-log ul{list-style:none;margin-top:22px}
+.nx-pages .np-log li{display:flex;align-items:center;gap:16px;padding:17px 0;border-top:1px solid var(--rim)}
+.nx-pages .np-log li svg{color:#b7cad3;flex-shrink:0}
+.nx-pages .np-log time{display:block;font-size:13px;margin-top:2px}
+.nx-pages .np-log strong{font-weight:500}
+.nx-pages .np-badge{margin-left:auto;white-space:nowrap;font-size:13px;padding:5px 12px;border-radius:50px;color:var(--tone);border:1px solid color-mix(in srgb,currentColor 31%,transparent);background:color-mix(in srgb,currentColor 6%,transparent)}
+.nx-pages .np-empty{text-align:center;padding:50px 0 32px}
+.nx-pages .np-empty p{margin-bottom:16px}
+.nx-pages .np-empty a{color:var(--steel)}
+.nx-shell .nx-community{display:grid;grid-template-columns:1fr 1.17fr;gap:clamp(25px,6vw,96px);align-items:start}
+.nx-pages .np-info{padding-top:24px;min-width:0}
+.nx-pages .np-art{display:block;width:100%;stroke:#bcd0dc;stroke-width:.85;margin:24px 0;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.nx-pages .np-info h3{margin:0 0 10px}
+.nx-pages .np-info p+p{margin-top:12px}
+.nx-shell .nx-community .np-console .community-auth{display:block;margin:0;padding:0;max-width:none;width:100%;background:none;border:0;box-shadow:none}
+.nx-pages .np-console .community-user{padding:0 0 18px;margin:0 0 22px;border:0;border-bottom:1px solid var(--rim);background:none;max-width:none;width:100%}
+.nx-pages .community-user strong{display:block}
+.nx-pages .np-console label{display:block;color:#c7d2d8;font-size:14px;margin:20px 0 8px}
+.nx-pages .np-console .community-input{display:block;min-width:0;width:100%;height:49px;color:#e4ebed;background:#0d1215;border-radius:12px;padding:0 14px;border:1px solid #374349;font-size:16px;margin:0}
+.nx-pages .np-console .community-confirm{display:flex;align-items:flex-start;gap:10px}
+.nx-pages .community-confirm input{accent-color:var(--steel);width:18px;height:18px;flex:none;margin:2px 0}
+.nx-pages .np-console .primary-button{margin-top:24px}
+.nx-pages .np-console :is(.community-result,.community-notice,.error){margin:18px 0 0;padding:16px;border-radius:14px;width:100%;text-align:left;font-size:14px}
+.nx-pages .np-console :is(.community-result,.community-notice){background:#0e1418;color:#c5d6de;border:1px solid #41515a}
+.nx-pages .np-console .community-count{display:block;color:var(--steel);font-size:21px;margin:10px 0}
+.nx-pages .community-result[data-state=pending] h3,.nx-pages .community-result[data-state=REVIEWED_REPORTS_FOUND] h3{color:#e8c78e}
+.nx-pages .np-console .privacy-note{font-size:13px;margin-top:18px}
+@media(max-width:800px){
+ .nx-shell .nx-community{grid-template-columns:1fr;gap:18px}
+ .nx-pages .np-info{display:contents}
+ .nx-pages .np-info>:is(.np-eyebrow,h1,p:first-of-type){order:-1;margin:0}
+ .nx-pages .np-console{order:0}
+ .nx-pages .np-info>:is(h3,p:not(:first-of-type)){order:1;margin:0}
+ .nx-pages .np-art{display:none}
+ .nx-pages .np-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nx-pages .np-totals button:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+ .nx-pages .np-totals button{padding:9px 12px}
+ .nx-pages .np-overview{padding:10px}
+ .nx-pages .np-switch{width:100%}
+ .nx-pages .np-switch button{flex:1;padding:11px 4px}
+ .nx-pages .np-log li{gap:9px}
+ .nx-pages .np-badge{padding:4px 8px;font-size:12px}
+ .nx-shell .nx-pages .scanner-tabs button{padding:10px 4px}
+}
+@media(max-width:430px){.nx-pages .np-log li svg{display:none}}

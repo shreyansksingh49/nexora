@@ -1,3 +1,4 @@
+import "./NexoraPages.css";
 import { useState } from "react";
 
 const API = "http://localhost:5000/api/reputation";
@@ -166,20 +167,77 @@ export default function CommunityPage() {
   }
 
   return (
-    <section className="community-page-content">
+        <section className="nx-pages nx-community" aria-label="Community reports">
+      <aside className="np-info">
+        <span className="np-eyebrow">Community</span>
+        <h1>UPI reports</h1>
+        <p>Check a UPI ID before you pay, or report a suspicious request.</p>
+        <svg
+  className="np-art"
+  viewBox="0 0 360 130"
+  aria-hidden="true"
+  fill="none"
+>
+  {Array.from({ length: 28 }, (_, i) => {
 
-      <div className="community-heading">
-        <h1>
-          Community <span>Intelligence.</span>
-        </h1>
+    const offset = (i - 13.5) * 2.8;
 
-        <p>
-          Check reviewed UPI reports and submit
-          suspicious incidents for moderation.
-        </p>
-      </div>
+    const wave = (phase) => {
+      const a = Math.sin(phase) * 18;
+      const b = Math.cos(phase) * 14;
 
-      {!session ? (
+      return `
+        M -20 ${65 + offset * 0.35 + a}
+        C 50 ${65 - offset * 1.8 + b}
+          110 ${65 + offset * 1.8 - a}
+          180 ${65 + b * 0.4}
+        C 250 ${65 - offset * 1.8 + a}
+          310 ${65 + offset * 1.8 - b}
+          380 ${65 - offset * 0.35 - a}
+      `;
+    };
+
+    const frames = Array.from(
+      { length: 33 },
+      (_, k) => wave((k / 32) * Math.PI * 2)
+    );
+
+    const motionEnabled =
+      new URLSearchParams(window.location.search)
+        .get("motion") === "on" ||
+      !window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+    return (
+      <path
+        key={i}
+        d={frames[0]}
+        stroke="#c3d3dc"
+        strokeWidth="0.75"
+        opacity={0.22 + Math.sin(i / 28 * Math.PI) * 0.58}
+        strokeLinecap="round"
+      >
+        {motionEnabled && (
+          <animate
+            attributeName="d"
+            values={frames.join(";")}
+            dur="6s"
+            begin={`${-i * 0.085}s`}
+            repeatCount="indefinite"
+            calcMode="linear"
+          />
+        )}
+      </path>
+    );
+  })}
+</svg>
+        <h3>What counts as a report?</h3>
+        <p>New submissions wait for review. Only reviewed reports appear in search results.</p>
+        <p>Zero reports cannot guarantee safety. Verify the recipient independently before sending money.</p>
+      </aside>
+      <div className="np-card np-console">
+{!session ? (
         <form
           className="panel community-auth"
           onSubmit={handleAuth}
@@ -188,7 +246,7 @@ export default function CommunityPage() {
             <button
               type="button"
               disabled={busy}
-              className={authMode === "login" ? "active" : ""}
+              aria-pressed={authMode === "login"} className={authMode === "login" ? "active" : ""}
               onClick={() => {
                 setAuthMode("login");
                 clearFeedback();
@@ -200,7 +258,7 @@ export default function CommunityPage() {
             <button
               type="button"
               disabled={busy}
-              className={authMode === "register" ? "active" : ""}
+              aria-pressed={authMode === "register"} className={authMode === "register" ? "active" : ""}
               onClick={() => {
                 setAuthMode("register");
                 clearFeedback();
@@ -289,7 +347,7 @@ export default function CommunityPage() {
             <div className="scanner-tabs">
               <button
                 type="button"
-                className={mode === "lookup" ? "active" : ""}
+                aria-pressed={mode === "lookup"} className={mode === "lookup" ? "active" : ""}
                 disabled={busy}
                 onClick={() => switchMode("lookup")}
               >
@@ -298,7 +356,7 @@ export default function CommunityPage() {
 
               <button
                 type="button"
-                className={mode === "report" ? "active" : ""}
+                aria-pressed={mode === "report"} className={mode === "report" ? "active" : ""}
                 disabled={busy}
                 onClick={() => switchMode("report")}
               >
@@ -400,13 +458,13 @@ export default function CommunityPage() {
             </button>
 
             {result && (
-              <div className="community-result">
+              <div className="community-result" role="status" data-state={result.status}>
                 <h3>
                   {result.status === "pending"
                     ? "Report pending review"
                     : result.status === "REVIEWED_REPORTS_FOUND"
                     ? "Community reports found"
-                    : "No reviewed reports"}
+                    : result.status === "NO_REVIEWED_REPORTS" ? "No reviewed reports" : "Review status unavailable"}
                 </h3>
 
                 {Number.isFinite(
@@ -418,7 +476,7 @@ export default function CommunityPage() {
                   </strong>
                 )}
 
-                <p>{result.message}</p>
+                <p>{result.message}</p>{result.status === "pending" && <p>This submission will only count after review.</p>}
               </div>
             )}
           </form>
@@ -441,6 +499,7 @@ export default function CommunityPage() {
         Community reports are not official fraud
         verdicts. Always verify recipients independently.
       </p>
+    </div>
     </section>
   );
 }

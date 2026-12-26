@@ -1,0 +1,29 @@
+html,body,#root { width:100%; max-width:none; margin:0; padding:0; height:auto; overflow:visible; }
+html { scroll-behavior:auto; }
+body,#root { display:block; }
+.nx-track { height:310vh; height:310svh; --copy:1; --scene:1; --rise:0px; --align:0%; }
+.nx-stage { position:sticky; top:0; height:100vh; height:100svh; opacity:var(--scene); }
+.nx-stage .ss-landing { height:100%; padding:0; margin:0; max-width:none; text-align:left; }
+.nx-stage .ss-content { opacity:var(--copy); translate:0 var(--rise); }
+.nx-stage .ss-navbar { opacity:var(--copy) !important; }
+.nx-stage .ss-heading { margin:0; }
+.nx-stage .ss-scene { touch-action:pan-y; }
+.nx-stage .ss-scene > div, .nx-stage canvas { touch-action:pan-y !important; }
+.nx-app { position:relative; margin-top:-100vh; margin-top:-100svh; min-height:100vh;
+  min-height:100svh; display:flow-root; background:#0c1012; outline:none; }
+.nx-app .hero { display:none; }
+.nx-app #scanner { margin-top:clamp(18px,5vh,68px); }
+.nx-track.nx-quiet { height:100vh; height:100svh; }
+.nx-quiet + .nx-app { margin-top:0; }
+.nx-quiet .ss-landing :is(.ss-heading span,.ss-navbar,.ss-start,.ss-scene) {
+  opacity:1 !important; transform:none !important;
+}
+@media (max-width:768px) {
+  .nx-stage .ss-scene { top:calc(6% + var(--align)); }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .nx-stage .ss-navbar { padding:5px 4%; }
+  .nx-stage .ss-heading { font-size:clamp(24px,9svh,44px); }
+  .nx-stage .ss-content { bottom:6%; }
+  .nx-stage .ss-start { margin-top:10px; padding:9px 16px; }
+}

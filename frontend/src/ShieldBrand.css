@@ -1,0 +1,143 @@
+.shield-brand {
+  position: relative;
+  width: clamp(150px, 19vw, 300px);
+  height: 120px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.shield-initials,
+.shield-fullname {
+  position: absolute;
+  display: block;
+  white-space: nowrap;
+
+  transition:
+    opacity 0.55s ease,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease;
+}
+
+.shield-initials {
+  font-size: clamp(65px, 7vw, 115px);
+  font-weight: 300;
+  letter-spacing: -0.09em;
+  padding-right: 0.09em;
+
+  background: linear-gradient(
+    115deg,
+    #596369 0%,
+    #a7b0b5 20%,
+    #e1e6e8 35%,
+    #7b878e 52%,
+    #c7ced1 72%,
+    #68747a 100%
+  );
+
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+
+  animation: metallicReflection 8s ease-in-out infinite;
+}
+
+.shield-fullname {
+  font-size: clamp(14px, 1.6vw, 26px);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: #d2dadd;
+
+  opacity: 0;
+  transform: scale(0.8);
+  filter: blur(6px);
+}
+
+.brand-expanded .shield-initials {
+  opacity: 0;
+  transform: scale(1.15);
+  filter: blur(8px);
+}
+
+.brand-expanded .shield-fullname {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.shield-fullname.HIGH_RISK {
+  color: #ed8585;
+}
+
+.shield-fullname.MEDIUM_RISK {
+  color: #e4b66d;
+}
+
+.shield-fullname.LOW_RISK {
+  color: #78c9a0;
+}
+
+.brand-loading {
+  animation: brandPulse 2s ease-in-out infinite;
+}
+
+.shield-brand:focus-visible {
+  outline: 1px solid #a1b5bd;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+@keyframes metallicReflection {
+  0%, 100% {
+    background-position: 0% center;
+  }
+
+  50% {
+    background-position: 100% center;
+  }
+}
+
+@keyframes brandPulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .shield-brand {
+    width: 145px;
+    height: 90px;
+  }
+
+  .shield-initials {
+    font-size: 58px;
+  }
+
+  .shield-fullname {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shield-initials,
+  .shield-fullname {
+    animation: none;
+    transition: none;
+  }
+}

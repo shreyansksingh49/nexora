@@ -1,3 +1,5 @@
+import NexoraOrb from "./NexoraOrb";
+import "./Nexora.css";
 import CommunityPage from "./CommunityPage";
 import AnalysisContent from "./AnalysisContent";
 import { useState, useEffect, useRef } from "react";
@@ -52,7 +54,7 @@ function App() {
     const frame = requestAnimationFrame(() => {
       if (route === "#history" || route === "#community" || route === "") {
         window.scrollTo({
-          top: 0,
+          top: route ? (document.querySelector(".nx-app")?.getBoundingClientRect().top ?? -window.scrollY) + window.scrollY : 0,
           behavior: "instant",
         });
       } else {
@@ -171,10 +173,10 @@ function App() {
   }
 
   return (
-    <>
+    <div className="nx-shell">
       <header className="navbar">
         <a className="brand" href="#">
-          Scam<span>Shield</span>
+          NEXORA
         </a>
 
         <nav>
@@ -384,9 +386,7 @@ function App() {
 
               {!result ? (
                 <div className="empty-state">
-                  <div className="scan-orb">
-                    <div className="orb-core" />
-                  </div>
+                  <NexoraOrb busy={loading} />
 
                   <h3>
                     {loading
@@ -469,9 +469,9 @@ function App() {
       </dialog>
 
       <footer>
-        ScamShield · Digital Fraud Prevention
+        NEXORA · Digital Fraud Prevention
       </footer>
-    </>
+    </div>
   );
 }
 
