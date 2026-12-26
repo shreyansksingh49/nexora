@@ -1,3 +1,4 @@
+import VoiceClip from "./VoiceClip";
 import { ScanProgress } from "./NexoraFlow";
 import NexoraOrb from "./NexoraOrb";
 import "./Nexora.css";
@@ -274,6 +275,7 @@ function App() {
                     Check suspicious SMS and WhatsApp messages.
                   </p>
 
+                  <VoiceClip disabled={busy} onUse={updateMessage} hasText={!!message.trim()} />
                   <ScreenshotScanner
                     onExtract={updateMessage}
                     onBusyChange={setOcrBusy}
