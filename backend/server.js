@@ -1,3 +1,4 @@
+import {recordAlert} from "./family.js";
 import {dashboard} from "./moderation/page.js";
 import reputationRouter from "./reputationRoutes.js";
 import express from "express";
@@ -57,6 +58,7 @@ app.post("/api/scan/message", async (req, res) => {
 
         const result = await response.json();
 
+        try { recordAlert(req,result.verdict); } catch { console.warn("Family alert unavailable"); }
         res.json(result);
 
     } catch (error) {

@@ -11,6 +11,7 @@ import ScanHistory, { useScanHistory } from "./ScanHistory";
 import { apiBase as API_URL } from "./apiBase";
 
 function App() {
+  const [familySession,setFamilySession]=useState(null);
   const [route, setRoute] = useState(
     () => window.location.hash
   );
@@ -145,6 +146,7 @@ function App() {
       const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: {
+          ...(isMessageMode && familySession?.token ? {Authorization:"Bearer "+familySession.token}:{}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
@@ -452,7 +454,7 @@ function App() {
           </div>
         )}
       <div className="community-route" hidden={!isCommunityPage}>
-  <CommunityPage />
+  <CommunityPage session={familySession} setSession={setFamilySession}/>
 </div>
 </main>
 

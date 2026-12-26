@@ -1,3 +1,4 @@
+import Family from "./Family";
 import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
 import { useState } from "react";
@@ -36,8 +37,7 @@ async function request(endpoint, method, body, token) {
   return data;
 }
 
-export default function CommunityPage() {
-  const [session, setSession] = useState(null);
+export default function CommunityPage({session,setSession}) {
   const [authMode, setAuthMode] = useState("login");
 
   const [username, setUsername] = useState("");
@@ -345,6 +345,7 @@ export default function CommunityPage() {
             </button>
           </div>
 
+          <Family key={session.token} token={session.token} api={request}/>
           <MyReports api={request} token={session.token} revision={revision}/>
           <form
             className="panel community-auth"

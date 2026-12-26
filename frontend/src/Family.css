@@ -1,0 +1,11 @@
+.nx-family{margin:24px 0;padding:clamp(16px,3vw,30px);background:radial-gradient(ellipse at top left,#23343c,transparent 55%),#11171b;border:1px solid #42515a;border-radius:22px;color:#e3edf2;overflow-wrap:anywhere}
+.nx-family div,.nx-family form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.nx-family h2,.nx-family span{flex:1;min-width:120px;margin:0}
+.nx-family p,.nx-family small{color:#b8c9d1;display:block;line-height:1.55;margin:8px 0;font-size:14px}
+.nx-family button,.nx-family input{padding:10px 14px;min-height:44px;border:1px solid #465963;background:#10161b;color:#dfebf0;border-radius:12px;font:inherit}
+.nx-family input{flex:1 1 180px;min-width:0}
+.nx-family button,.nx-family summary{cursor:pointer}
+.nx-family button{background:linear-gradient(130deg,#dce6ec,#9eb4bf);color:#101619;font-weight:600}
+.nx-family button:disabled{opacity:.6}
+.nx-family details{border-block:1px solid #3c484f;margin:20px 0;padding:16px 0}
+.nx-family [role=status]{color:#f7d399}

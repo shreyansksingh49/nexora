@@ -1,4 +1,4 @@
-import ShieldBrand from "./ShieldBrand";
+import ShieldBrand from "./NexoraMark";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";

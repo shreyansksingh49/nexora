@@ -1,3 +1,4 @@
+import {familyRoutes} from "./family.js";
 import {userLogins,userReports} from "./security.js";
 import {fileReport,mine} from "./moderation/evidence.js";
 import {moderation} from "./moderation/routes.js";
@@ -296,6 +297,7 @@ router.post("/logout", requireAuth, (req, res) => {
 });
 
 moderation(router, requireAuth);
+familyRoutes(router,requireAuth);
 
 router.get("/my-reports",requireAuth,lookupLimiter,mine);
 // Submit fraud report
