@@ -1,3 +1,5 @@
+import {fileReport,mine} from "./moderation/evidence.js";
+import {moderation} from "./moderation/routes.js";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 
@@ -14,7 +16,7 @@ import { promisify } from "node:util";
 import db from "./db.js";
 
 import {
-  submitReport,
+
   lookupReputation,
 } from "./reportStore.js";
 
@@ -285,26 +287,19 @@ router.post("/logout", requireAuth, (req, res) => {
   });
 });
 
+moderation(router, requireAuth);
+
+router.get("/my-reports",requireAuth,lookupLimiter,mine);
 // Submit fraud report
 
 router.post(
   "/report",
   requireAuth,
   reportLimiter,
+  express.json({type:"application/vnd.nexora-report+json",limit:"3300kb",inflate:false}),
   (req, res, next) => {
     try {
-      const result = submitReport({
-        upiId: req.body?.upiId,
-
-        // Identity comes from authenticated session
-        reporterId: req.user.id,
-
-        category: req.body?.category,
-      });
-
-      res.status(
-        result.success ? 201 : 409
-      ).json(result);
+      return fileReport(req,res);
     } catch (error) {
       if (
         [
@@ -352,6 +347,8 @@ router.post(
 );
 
 router.use((error, req, res, next) => {
+  if(error.status===413)return res.status(413).json({error:"Screenshot too large."});
+  if(error.status===400)return res.status(400).json({error:"Invalid request."});
   console.error("Reputation API error:", error.name);
 
   res.status(500).json({

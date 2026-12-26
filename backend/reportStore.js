@@ -15,7 +15,7 @@ const allowedCategories = new Set([
   "other",
 ]);
 
-function fingerprintUpiId(value) {
+export function fingerprintUpiId(value) {
   if (typeof value !== "string") {
     throw new Error("UPI ID is required.");
   }

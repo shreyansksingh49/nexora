@@ -1,3 +1,4 @@
+import {dashboard} from "./moderation/page.js";
 import reputationRouter from "./reputationRoutes.js";
 import express from "express";
 import cors from "cors";
@@ -151,6 +152,7 @@ app.post("/api/scan/url", (req, res) => {
     }
 });
 
+app.use("/admin", dashboard);
 app.use("/api/reputation", reputationRouter);
 
 app.listen(5000, () => {

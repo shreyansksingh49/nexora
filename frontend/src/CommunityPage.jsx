@@ -1,3 +1,4 @@
+import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
 import { useState } from "react";
 
@@ -7,7 +8,7 @@ async function request(endpoint, method, body, token) {
   const headers = {};
 
   if (body) {
-    headers["Content-Type"] = "application/json";
+    headers["Content-Type"] = endpoint==="/report" ? "application/vnd.nexora-report+json" : "application/json";
   }
 
   if (token) {
@@ -48,6 +49,7 @@ export default function CommunityPage() {
     "suspicious_request"
   );
 
+  const [revision,setRevision]=useState(0);
   const [confirmed, setConfirmed] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -106,7 +108,7 @@ export default function CommunityPage() {
     try {
       const body =
         mode === "report"
-          ? { upiId, category }
+          ? { upiId, category, ...await reportFields(e.currentTarget) }
           : { upiId };
 
       const data = await request(
@@ -117,6 +119,7 @@ export default function CommunityPage() {
       );
 
       setResult(data);
+      if(mode==="report")setRevision(n=>n+1);
 
       if (mode === "report") {
         setConfirmed(false);
@@ -124,6 +127,7 @@ export default function CommunityPage() {
     } catch (err) {
       if (err.status === 401) {
         setSession(null);
+        setUpiId(""); setConfirmed(false);
         setError("Session expired. Please log in again.");
       } else {
         setError(err.message);
@@ -340,6 +344,7 @@ export default function CommunityPage() {
             </button>
           </div>
 
+          <MyReports api={request} token={session.token} revision={revision}/>
           <form
             className="panel community-auth"
             onSubmit={handleAction}
@@ -425,6 +430,7 @@ export default function CommunityPage() {
                   </option>
                 </select>
 
+                <ReportFields key={revision} busy={busy} edited={()=>{setConfirmed(false);clearFeedback()}}/>
                 <label className="community-confirm">
                   <input
                     type="checkbox"
