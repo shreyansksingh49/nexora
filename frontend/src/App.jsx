@@ -1,3 +1,4 @@
+import {Policies} from "./Privacy";
 import VoiceClip from "./VoiceClip";
 import { ScanProgress } from "./NexoraFlow";
 import NexoraOrb from "./NexoraOrb";
@@ -454,7 +455,7 @@ function App() {
           </div>
         )}
       <div className="community-route" hidden={!isCommunityPage}>
-  <CommunityPage session={familySession} setSession={setFamilySession}/>
+  <CommunityPage active={isCommunityPage} session={familySession} setSession={setFamilySession}/>
 </div>
 </main>
 
@@ -479,6 +480,7 @@ function App() {
 
       <footer>
         NEXORA · Digital Fraud Prevention
+        <Policies/>
       </footer>
     </div>
   );

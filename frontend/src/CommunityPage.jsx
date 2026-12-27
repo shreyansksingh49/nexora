@@ -1,3 +1,4 @@
+import {AccountPrivacy,Policies} from "./Privacy";
 import Family from "./Family";
 import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
@@ -37,7 +38,7 @@ async function request(endpoint, method, body, token) {
   return data;
 }
 
-export default function CommunityPage({session,setSession}) {
+export default function CommunityPage({session,setSession,active}) {
   const [authMode, setAuthMode] = useState("login");
 
   const [username, setUsername] = useState("");
@@ -279,6 +280,7 @@ export default function CommunityPage({session,setSession}) {
               : "Create your account"}
           </h2>
 
+          <Policies/>
           <label htmlFor="community-username">
             Username
           </label>
@@ -345,6 +347,16 @@ export default function CommunityPage({session,setSession}) {
             </button>
           </div>
 
+          {active && <AccountPrivacy key={session.token} api={request} session={session} locked={busy} setLocked={setBusy}
+            finish={text=>{
+              setSession(null);
+              setPassword("");
+              setUsername("");
+              setUpiId("");
+              setConfirmed(false);
+              clearFeedback();
+              setNotice(text);
+            }}/>}
           <Family key={session.token} token={session.token} api={request}/>
           <MyReports api={request} token={session.token} revision={revision}/>
           <form

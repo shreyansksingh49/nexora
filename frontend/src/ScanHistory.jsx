@@ -1,3 +1,4 @@
+import {downloadJSON} from "./Privacy";
 import "./NexoraPages.css";
 import { useState, useEffect } from "react";
 
@@ -100,6 +101,8 @@ export default function ScanHistory({ history, clearHistory, storageError }) {
         <h1>Scan history</h1>
         <p>Your latest 50 scans. Message text and URLs stay out of your history.</p>
       </div>
+      <button type="button" className="np-secondary" disabled={!history.length}
+        onClick={()=>downloadJSON("history",history)}>Export history</button>
       <button type="button" className="np-secondary" disabled={!history.length}
         onClick={()=>{if(window.confirm("Clear all scan history in this browser?")){clearHistory();reset();}}}>
         Clear history

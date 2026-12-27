@@ -1,3 +1,4 @@
+import {privacyRoutes} from "./privacy.js";
 import {familyRoutes} from "./family.js";
 import {userLogins,userReports} from "./security.js";
 import {fileReport,mine} from "./moderation/evidence.js";
@@ -298,6 +299,7 @@ router.post("/logout", requireAuth, (req, res) => {
 
 moderation(router, requireAuth);
 familyRoutes(router,requireAuth);
+privacyRoutes(router,requireAuth,hashPassword);
 
 router.get("/my-reports",requireAuth,lookupLimiter,mine);
 // Submit fraud report
@@ -308,6 +310,7 @@ router.post(
   reportLimiter,
   userReports,
   express.json({type:"application/vnd.nexora-report+json",limit:"3300kb",inflate:false}),
+  requireAuth,
   (req, res, next) => {
     try {
       return fileReport(req,res);

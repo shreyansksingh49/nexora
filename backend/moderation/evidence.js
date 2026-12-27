@@ -17,7 +17,7 @@ function seal(id,details){
  const encrypted=Buffer.concat([cipher.update(bytes),cipher.final()]);
  return Buffer.concat([nonce,cipher.getAuthTag(),encrypted]);
 }
-function unseal(id,blob){
+export function unseal(id,blob){
  const decipher=createDecipheriv("aes-256-gcm",key,blob.subarray(0,12));
  decipher.setAAD(Buffer.from(id));decipher.setAuthTag(blob.subarray(12,28));
  const data=Buffer.concat([decipher.update(blob.subarray(28)),decipher.final()]);
