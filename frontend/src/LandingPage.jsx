@@ -1,3 +1,4 @@
+import InstallApp from "./InstallApp";
 import { Component, lazy, Suspense, useContext, useState } from "react";
 import { Journey } from "./Journey";
 import "./LandingPage.css";
@@ -43,6 +44,7 @@ export default function LandingPage() {
             <a href="/#history">History</a>
             <a href="/#community">Community</a>
             <a href="/#guidance">Safety Tips</a>
+            <InstallApp/>
           </nav>
         )}
       </header>

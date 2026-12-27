@@ -1,3 +1,4 @@
+import { Connectivity } from "./InstallApp";
 import { Overview } from "./NexoraFlow";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -135,6 +136,7 @@ function NexoraRouter(){
     return ()=>window.removeEventListener("scroll",advance);
   },[work]);
   return <>
+    <Connectivity/>
     {!work && <HomeJourney/>}
     <div className="nx-app nf-work" hidden={!work} ref={panel} tabIndex={-1}>
       {(work || visited) && <LandingBoundary fallback={<div className="nxb"><a href="/">Reload NEXORA</a></div>}>

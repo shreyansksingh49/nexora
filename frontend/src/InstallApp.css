@@ -1,0 +1,11 @@
+.ni-install{display:inline-flex;justify-content:center;align-items:center;gap:9px;border:0;background:transparent;color:#cbdbe2;font:15px/1.4 Arial,sans-serif;padding:12px 14px;min-height:44px;cursor:pointer;border-radius:10px}
+.ss-menu .ni-install{width:100%;justify-content:flex-start;border-top:1px solid #ffffff20}
+.ni-install:hover{background:#25333a}
+dialog.ni-sheet{box-sizing:border-box;margin:auto;width:min(92vw,405px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #455860;padding:28px;border-radius:24px;text-align:left;color:#e0ebef;background:linear-gradient(140deg,#233038,#101619 70%);font:16px/1.6 Arial,sans-serif}
+.ni-sheet::backdrop{background:#06090dc9;backdrop-filter:blur(6px)}
+.ni-sheet img{border-radius:14px}
+.ni-sheet h2{font-weight:400;font-size:28px;margin:14px 0;letter-spacing:-.04em}
+.ni-sheet p{margin:12px 0;color:#b8c8d1}
+.ni-sheet b{color:#e3ecf2}
+.ni-sheet button{cursor:pointer;width:100%;margin-top:10px;min-height:46px;border:0;border-radius:12px;color:#101619;font:bold 16px Arial;background:linear-gradient(115deg,#aec1cb,#e1e9ed)}
+.ni-offline{position:fixed;z-index:11000;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;color:#ffe1ac;border:1px solid #776141;background:#191918;border-radius:16px;padding:10px 14px;pointer-events:none;text-align:center;font:14px/1.5 Arial}

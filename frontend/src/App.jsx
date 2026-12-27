@@ -1,3 +1,4 @@
+import InstallApp from "./InstallApp";
 import {Policies} from "./Privacy";
 import VoiceClip from "./VoiceClip";
 import { ScanProgress } from "./NexoraFlow";
@@ -486,6 +487,7 @@ function App() {
       <footer>
         NEXORA · Digital Fraud Prevention
         <Policies/>
+        <InstallApp/>
       </footer>
     </div>
   );
