@@ -1,3 +1,4 @@
+import {registerPush,notifyFamily} from "./familyPush.js";
 import db from "./db.js";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
@@ -40,6 +41,7 @@ export function familyRoutes(router,auth){
  const limit=(n,windowMs=60000,keyGenerator=req=>req.user.id)=>rateLimit({
   windowMs,limit:n,keyGenerator,legacyHeaders:false,message:{error:"Please try again later."}});
  router.use("/family",auth,limit(50));
+ registerPush(router);
  router.get("/family",(req,res)=>{
   cleanup();
   const u=req.user.id;
@@ -112,6 +114,7 @@ export function recordAlert(req,verdict){
  for(const l of links){
   const id=randomUUID(),send=l.email&&mailReady();
   sql("INSERT INTO family_events VALUES(?,?,?,?)").run(id,l.id,now,send?"Email pending":"In app");
+  void notifyFamily(l.id).catch(()=>console.warn("Push unavailable"));
   if(send)void mail(l.email,"NEXORA family alert",sender.username+" received a high-risk message warning. Check in directly. This is not proof of fraud. Never share a PIN or OTP. Manage alerts in Community → Family alerts.")
    .then(ok=>sql("UPDATE family_events SET delivery=? WHERE id=?").run(ok?"Email accepted":"Email unconfirmed",id))
    .catch(()=>console.warn("Family email status unavailable"));

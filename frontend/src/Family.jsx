@@ -1,3 +1,4 @@
+import FamilyPush from "./FamilyPush";
 import {useEffect,useState} from "react";
 import "./Family.css";
 export default function Family({api,token}){
@@ -46,6 +47,7 @@ export default function Family({api,token}){
  {form("code","email","Your email","Send code","email")}
  {form("verify","code","Verification code","Verify")}</>}
  </details>
+ <FamilyPush api={api} token={token}/>
  <h3>Recent alerts</h3>
  <p>Last 20 in 30 days. Refresh for updates. A high-risk warning is not proof of fraud.</p>
  {!data.events.length&&<p>No recent alerts.</p>}
