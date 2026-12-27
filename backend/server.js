@@ -43,6 +43,7 @@ app.post("/api/scan/message", async (req, res) => {
             `${AI_SERVICE_URL}/predict`,
             {
                 method: "POST",
+                redirect: "error",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -58,6 +59,9 @@ app.post("/api/scan/message", async (req, res) => {
         }
 
         const result = await response.json();
+        if (!["LOW_RISK","MEDIUM_RISK","HIGH_RISK"].includes(result?.verdict)) {
+            return res.status(502).json({ error: "Unexpected AI response" });
+        }
 
         try { recordAlert(req,result.verdict); } catch { console.warn("Family alert unavailable"); }
         res.json(result);
@@ -72,7 +76,7 @@ app.post("/api/scan/message", async (req, res) => {
 });
 
 // URL scanner
-startReputation();
+if (process.env.NODE_ENV !== "test") startReputation();
 app.post("/api/scan/url", scanURL);
 
 app.use("/admin", dashboard);
