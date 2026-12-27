@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
 
+const angles=Array.from({length:145},(_,j)=>{
+  const u=Math.PI*2*j/144;
+  return [Math.cos(u),Math.sin(u),3*u,2*u];
+});
+
 // Project a rotating, rippled sphere of fine metal filaments into a small canvas.
 export function paintOrb(ctx, t, tilt, yaw, busy) {
   const { sin, cos, PI } = Math;
@@ -23,10 +28,11 @@ export function paintOrb(ctx, t, tilt, yaw, busy) {
   for(let i=1;i<64;i++) {
     const v = i*PI/64, sv = sin(v), cv = cos(v);
     ctx.beginPath();
-    for(let j=0;j<=144;j++) {
-      const u=tau*j/144, w=3*u+v*5+t;
-      const r=98+wave*sin(w)*sv+4*cos(2*u-t)*sv;
-      const x=r*sv*cos(u), y=r*cv+wave*cos(w)*sv, z=r*sv*sin(u);
+    for(let j=0;j<angles.length;j++) {
+      const a=angles[j];
+      const w=a[2]+v*5+t;
+      const r=98+wave*sin(w)*sv+4*cos(a[3]-t)*sv;
+      const x=r*sv*a[0], y=r*cv+wave*cos(w)*sv, z=r*sv*a[1];
       const X=x*cb+z*sb, Z=z*cb-x*sb;
       const Y=y*ca-Z*sa, depth=Z*ca+y*sa;
       const s=550/(550-depth);
@@ -58,7 +64,8 @@ export default function NexoraOrb({busy}) {
   useEffect(()=>{
     const el=ref.current, ctx=el.getContext("2d");
     if (!ctx) return;
-    const media=window.matchMedia(new URLSearchParams(window.location.search).get("motion") === "on" ? "not all" : "(prefers-reduced-motion: reduce)");
+    const mode=new URLSearchParams(location.search).get("motion");
+    const media=matchMedia(mode==="off"?"all":mode==="on"?"not all":"(prefers-reduced-motion: reduce)");
     let frame=0, last=0, t=0, x=0,y=0, tx=0,ty=0,visible=false;
     function draw(now) {
       frame=0;

@@ -1,6 +1,6 @@
 import ShieldBrand from "./NexoraMark";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 function createShieldGeometry() {
@@ -133,6 +133,7 @@ function MetallicShield({ reducedMotion, travel }) {
 
   useFrame(({ clock, pointer, camera }, delta) => {
     if (!shield.current) return;
+    delta=Math.min(delta,0.08);
     const p = travel.current;
     const free = 1 - THREE.MathUtils.smoothstep(p, 0.18, 0.49);
     const dive = THREE.MathUtils.smoothstep(p, 0.46, 0.85);
@@ -148,7 +149,7 @@ function MetallicShield({ reducedMotion, travel }) {
       return;
     }
 
-    const time = clock.getElapsedTime();
+    const time = clock.elapsedTime;
 
     material.current.uniforms.uTime.value = time;
 
@@ -281,7 +282,7 @@ function FloatingParticles({ reducedMotion }) {
   useFrame(({ clock }) => {
     if (!ref.current || reducedMotion) return;
 
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
 
     ref.current.rotation.z = t * 0.012;
     ref.current.position.y = Math.sin(t * 0.25) * 0.2;
@@ -308,7 +309,7 @@ function FloatingParticles({ reducedMotion }) {
   );
 }
 
-function EnergyTrail({ index, reducedMotion }) {
+function EnergyTrail({ index, reducedMotion, compact }) {
   const ref = useRef();
 
   const uniforms = useMemo(
@@ -341,7 +342,7 @@ function EnergyTrail({ index, reducedMotion }) {
   useFrame(({ clock }) => {
     if (!ref.current || reducedMotion) return;
 
-    const time = clock.getElapsedTime();
+    const time = clock.elapsedTime;
 
     uniforms.uTime.value = time;
 
@@ -355,7 +356,7 @@ function EnergyTrail({ index, reducedMotion }) {
   return (
     <group ref={ref}>
       <mesh>
-        <tubeGeometry args={[curve, 180, 0.006, 6, false]} />
+        <tubeGeometry args={[curve, compact ? 96 : 180, 0.006, 6, false]} />
 
         <shaderMaterial
           uniforms={uniforms}
@@ -402,7 +403,7 @@ function EnergyTrail({ index, reducedMotion }) {
       </mesh>
 
       <mesh>
-        <tubeGeometry args={[curve, 180, 0.018, 6, false]} />
+        <tubeGeometry args={[curve, compact ? 96 : 180, 0.018, 6, false]} />
 
         <meshBasicMaterial
           color="#a7c5d5"
@@ -416,11 +417,12 @@ function EnergyTrail({ index, reducedMotion }) {
   );
 }
 
-function Scene({ reducedMotion, travel }) {
+function Scene({ reducedMotion, travel, compact }) {
   const group = useRef();
 
   useFrame(({ pointer }, delta) => {
     if (!group.current || reducedMotion) return;
+    delta=Math.min(delta,0.08);
 
     group.current.rotation.y = THREE.MathUtils.damp(
       group.current.rotation.y,
@@ -445,7 +447,7 @@ function Scene({ reducedMotion, travel }) {
         {Array.from({ length: 13 }, (_, index) => (
           <EnergyTrail
             key={index}
-            index={index}
+            index={index} compact={compact}
             reducedMotion={reducedMotion}
           />
         ))}
@@ -459,8 +461,45 @@ function Scene({ reducedMotion, travel }) {
 import { useContext } from "react";
 import { Journey } from "./Journey";
 
+// Drive demand rendering only while the scene is visible.
+function FrameDriver({paused, quiet, compact}) {
+  const invalidate=useThree(state=>state.invalidate);
+  useEffect(()=>{
+    if(paused)return;
+    let frame=0, last=0;
+    const interval=1000/(compact ? 30 : 60);
+    function tick(now){
+      const elapsed=now-last;
+      if(elapsed>=interval-.5){
+        last=elapsed>2*interval ? now : last+interval;
+        invalidate();
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){
+      cancelAnimationFrame(frame);
+      if(document.hidden)return;
+      invalidate();
+      if(!quiet)frame=requestAnimationFrame(tick);
+    }
+    sync();
+    document.addEventListener("visibilitychange",sync);
+    return ()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",sync);};
+  },[paused,quiet,compact,invalidate]);
+  return null;
+}
+
 export default function ShieldScene({ reducedMotion = false }) {
   const state = useContext(Journey);
+  const mobile=useMemo(()=>matchMedia("(max-width:768px), (pointer:coarse)"),[]);
+  const [small,setSmall]=useState(mobile.matches);
+  useEffect(()=>{
+    const update=()=>setSmall(mobile.matches);
+    mobile.addEventListener("change",update);
+    return ()=>mobile.removeEventListener("change",update);
+  },[mobile]);
+  const limited=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
+  const compact=small || limited;
   const fallback = useRef(0);
   const travel = state?.progress ?? fallback;
   const quiet = state?.quiet ?? reducedMotion;
@@ -470,16 +509,17 @@ export default function ShieldScene({ reducedMotion = false }) {
         position: [0, 0, 6.5],
         fov: 46,
       }}
-      dpr={[1, 1.5]}
+      dpr={[1, limited ? 1 : small ? 1.25 : 1.5]}
       gl={{
         alpha: true,
         antialias: true,
-        powerPreference: "high-performance",
+        powerPreference: "default",
       }}
-      frameloop={state?.paused ? "never" : "always"}
+      frameloop="demand"
       fallback={<div className="ss-fallback" />}
     >
-      <Scene travel={travel} reducedMotion={quiet} />
+      <FrameDriver paused={state?.paused} quiet={quiet} compact={compact}/>
+      <Scene compact={compact} travel={travel} reducedMotion={quiet} />
     </Canvas>
   );
 }

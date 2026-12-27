@@ -3,7 +3,8 @@ import VoiceClip from "./VoiceClip";
 import { ScanProgress } from "./NexoraFlow";
 import NexoraOrb from "./NexoraOrb";
 import "./Nexora.css";
-import CommunityPage from "./CommunityPage";
+import {lazy, Suspense} from "react";
+const CommunityPage=lazy(()=>import("./CommunityPage"));
 import AnalysisContent from "./AnalysisContent";
 import { useState, useEffect, useRef } from "react";
 import ScreenshotScanner from "./ScreenshotScanner";
@@ -36,6 +37,8 @@ function App() {
 
   const isHistoryPage = route === "#history";
   const isCommunityPage = route === "#community";
+  const [seenCommunity,setSeenCommunity]=useState(isCommunityPage);
+  useEffect(()=>{if(isCommunityPage)setSeenCommunity(true);},[isCommunityPage]);
   const isMessageMode = mode === "message";
   const busy = loading || ocrBusy;
 
@@ -455,7 +458,9 @@ function App() {
           </div>
         )}
       <div className="community-route" hidden={!isCommunityPage}>
+  {(isCommunityPage || seenCommunity) && <Suspense fallback={<p role="status">Opening Community…</p>}>
   <CommunityPage active={isCommunityPage} session={familySession} setSession={setFamilySession}/>
+  </Suspense>}
 </div>
 </main>
 

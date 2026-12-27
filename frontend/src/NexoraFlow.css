@@ -12,10 +12,10 @@
 .nf-exit{height:35svh;display:grid;place-items:center;color:#b6c7d2;background:#0d1114;font:14px Arial,sans-serif}
 .nx-app.nf-work{margin:0}
 .nf-work[hidden]{display:none!important}
-.nf-work .navbar .nf-home{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#c0d2dc;font-size:14px;text-decoration:none;white-space:nowrap}
-.nf-work .navbar .brand{margin-right:auto}
-.nf-work .navbar{gap:20px}
-.nf-work .navbar .nf-home:hover{color:white}
+.nf-work .nx-shell .navbar .nf-home{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#c0d2dc;font-size:14px;text-decoration:none;white-space:nowrap}
+.nf-work .nx-shell .navbar .brand{margin-right:auto}
+.nf-work .nx-shell .navbar{gap:20px}
+.nf-work .nx-shell .navbar .nf-home:hover{color:white}
 dialog.nf-progress{width:min(82vw,340px);padding:24px 18px 34px;background:radial-gradient(ellipse at top,#24333b,#101619 78%);border:1px solid #46545c;border-radius:26px;text-align:center;color:#e3ebef;margin:auto;font:500 19px/1.4 Arial,sans-serif;box-shadow:0 22px 90px #0007}
 dialog.nf-progress:not([open]){display:none}
 dialog.nf-progress::backdrop{background:#06090dbd;backdrop-filter:blur(10px)}
@@ -29,22 +29,13 @@ html:has(.nf-progress[open]){overflow:hidden}
  .nx-shell .nx-pages .np-info .np-art{display:block!important;order:-1;width:100%;height:clamp(64px,22vw,100px);margin:-6px auto;pointer-events:none}
 }
 @media(max-width:768px){
- .nf-work .navbar{display:grid;grid-template-columns:1fr auto;gap:0;padding-top:6px}
- .nf-work .navbar nav{grid-column:1/-1}
- .nf-work .navbar .brand{font-size:18px}
+ .nf-work .nx-shell .navbar{display:grid;grid-template-columns:1fr auto;gap:0;padding-top:6px}
+ .nf-work .nx-shell .navbar nav{grid-column:1/-1}
+ .nf-work .nx-shell .navbar .brand{font-size:18px}
 }
 @media(prefers-reduced-motion:no-preference){
  .nf-work:not([hidden]){animation:nf-in .36s ease-out}
  @keyframes nf-in{from{opacity:.4;translate:0 12px}}
 }
-@media(max-width:800px) and (prefers-reduced-motion:no-preference){
-  .nx-pages .np-art:not(:has(animate)) path{
-    transform-origin:50% 50%;animation:nf-tide 4.4s ease-in-out infinite alternate;
-  }
-  .nx-pages .np-art:not(:has(animate)) path:nth-child(3n){animation-delay:-1s}
-  .nx-pages .np-art:not(:has(animate)) path:nth-child(3n+1){animation-delay:-2s}
-  @keyframes nf-tide{from{transform:scaleY(.75) skewY(-3deg)}to{transform:scaleY(1.02) skewY(2deg)}}
-}
-
 .nf-overview{position:relative;margin-top:-100svh;background:#0d1114;outline:none}
 .nx-quiet + .nf-overview{margin-top:0}

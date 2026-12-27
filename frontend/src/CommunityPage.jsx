@@ -2,7 +2,7 @@ import {AccountPrivacy,Policies} from "./Privacy";
 import Family from "./Family";
 import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
-import { useState } from "react";
+import { memo, useState, useEffect, useRef } from "react";
 
 import { apiBase } from "./apiBase";
 const API = apiBase + "/api/reputation";
@@ -178,66 +178,7 @@ export default function CommunityPage({session,setSession,active}) {
         <span className="np-eyebrow">Community</span>
         <h1>UPI reports</h1>
         <p>Check a UPI ID before you pay, or report a suspicious request.</p>
-        <svg
-  className="np-art"
-  viewBox="0 0 360 130"
-  aria-hidden="true"
-  fill="none"
->
-  {Array.from({ length: 28 }, (_, i) => {
-
-    const offset = (i - 13.5) * 2.8;
-
-    const wave = (phase) => {
-      const a = Math.sin(phase) * 18;
-      const b = Math.cos(phase) * 14;
-
-      return `
-        M -20 ${65 + offset * 0.35 + a}
-        C 50 ${65 - offset * 1.8 + b}
-          110 ${65 + offset * 1.8 - a}
-          180 ${65 + b * 0.4}
-        C 250 ${65 - offset * 1.8 + a}
-          310 ${65 + offset * 1.8 - b}
-          380 ${65 - offset * 0.35 - a}
-      `;
-    };
-
-    const frames = Array.from(
-      { length: 33 },
-      (_, k) => wave((k / 32) * Math.PI * 2)
-    );
-
-    const motionEnabled =
-      new URLSearchParams(window.location.search)
-        .get("motion") === "on" ||
-      !window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-    return (
-      <path
-        key={i}
-        d={frames[0]}
-        stroke="#c3d3dc"
-        strokeWidth="0.75"
-        opacity={0.22 + Math.sin(i / 28 * Math.PI) * 0.58}
-        strokeLinecap="round"
-      >
-        {motionEnabled && (
-          <animate
-            attributeName="d"
-            values={frames.join(";")}
-            dur="6s"
-            begin={`${-i * 0.085}s`}
-            repeatCount="indefinite"
-            calcMode="linear"
-          />
-        )}
-      </path>
-    );
-  })}
-</svg>
+        {active && <Wave/>}
         <h3>What counts as a report?</h3>
         <p>New submissions wait for review. Only reviewed reports appear in search results.</p>
         <p>Zero reports cannot guarantee safety. Verify the recipient independently before sending money.</p>
@@ -523,3 +464,82 @@ export default function CommunityPage({session,setSession,active}) {
     </section>
   );
 }
+const Wave=memo(function Wave(){
+  const art=useRef(null);
+  const [enabled,setEnabled]=useState(false);
+  useEffect(()=>{
+    const svg=art.current;
+    const mode=new URLSearchParams(location.search).get("motion");
+    const media=matchMedia("(prefers-reduced-motion: reduce)");
+    let visible=false;
+    const update=()=>{
+      const motion=mode==="on" || (mode!=="off" && !media.matches);
+      setEnabled(motion);
+      if(visible && !document.hidden && motion) svg.unpauseAnimations?.();
+      else svg.pauseAnimations?.();
+    };
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; update();});
+    observer.observe(svg);
+    media.addEventListener("change",update);
+    document.addEventListener("visibilitychange",update);
+    update();
+    return ()=>{
+      observer.disconnect();
+      media.removeEventListener("change",update);
+      document.removeEventListener("visibilitychange",update);
+    };
+  },[]);
+  return (<svg ref={art}
+  className="np-art"
+  viewBox="0 0 360 130"
+  aria-hidden="true"
+  fill="none"
+>
+  {Array.from({ length: 28 }, (_, i) => {
+
+    const offset = (i - 13.5) * 2.8;
+
+    const wave = (phase) => {
+      const a = Math.sin(phase) * 18;
+      const b = Math.cos(phase) * 14;
+
+      return `
+        M -20 ${65 + offset * 0.35 + a}
+        C 50 ${65 - offset * 1.8 + b}
+          110 ${65 + offset * 1.8 - a}
+          180 ${65 + b * 0.4}
+        C 250 ${65 - offset * 1.8 + a}
+          310 ${65 + offset * 1.8 - b}
+          380 ${65 - offset * 0.35 - a}
+      `;
+    };
+
+    const frames = Array.from(
+      { length: enabled ? 33 : 1 },
+      (_, k) => wave((k / 32) * Math.PI * 2)
+    );
+
+    return (
+      <path
+        key={i}
+        d={frames[0]}
+        stroke="#c3d3dc"
+        strokeWidth="0.75"
+        opacity={0.22 + Math.sin(i / 28 * Math.PI) * 0.58}
+        strokeLinecap="round"
+      >
+        {enabled && (
+          <animate
+            attributeName="d"
+            values={frames.join(";")}
+            dur="6s"
+            begin={`${-i * 0.085}s`}
+            repeatCount="indefinite"
+            calcMode="linear"
+          />
+        )}
+      </path>
+    );
+  })}
+</svg>);
+});

@@ -239,3 +239,12 @@ body {
     animation: none;
   }
 }
+.ss-fallback {display:grid;place-items:center;background:none}
+.ss-fallback::after {content:"";width:min(42vw,38vh);aspect-ratio:1;background:url("/nexora.svg") center/contain no-repeat;opacity:.64}
+@keyframes nx-arrive {from{opacity:0;transform:translateY(var(--ny,15px))}}
+@keyframes nx-shield-in {from{opacity:0;transform:scale(.94)}}
+.ss-landing[data-motion=on] .ss-navbar {--ny:-18px;animation:nx-arrive 1s cubic-bezier(.2,.85,.25,1) backwards}
+.ss-landing[data-motion=on] .ss-heading span {--ny:45px;animation:nx-arrive 1.2s cubic-bezier(.2,.85,.25,1) backwards}
+.ss-landing[data-motion=on] .ss-heading span+span {animation-delay:.15s}
+.ss-landing[data-motion=on] .ss-start {animation:nx-arrive .9s .5s cubic-bezier(.2,.85,.25,1) backwards}
+.ss-landing[data-motion=on] .ss-scene canvas {animation:nx-shield-in 1.8s ease-out backwards}

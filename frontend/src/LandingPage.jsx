@@ -1,77 +1,25 @@
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import ShieldScene from "./ShieldScene";
+import { Component, lazy, Suspense, useContext, useState } from "react";
+import { Journey } from "./Journey";
 import "./LandingPage.css";
 
+const ShieldScene = lazy(() => import("./ShieldScene"));
+class ShieldBoundary extends Component {
+  state = {failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed ? <div className="ss-fallback"/> : this.props.children;}
+}
+
 export default function LandingPage() {
-  const page = useRef(null);
-
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
-
-    function handleChange(event) {
-      setReducedMotion(event.matches);
-    }
-
-    media.addEventListener("change", handleChange);
-
-    return () => {
-      media.removeEventListener("change", handleChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (false) return;
-
-    const context = gsap.context(() => {
-      gsap.from(".ss-navbar", {
-        opacity: 0,
-        y: -18,
-        duration: 1,
-        ease: "power3.out",
-      });
-
-      gsap.from(".ss-heading span", {
-        opacity: 0,
-        y: 45,
-        duration: 1.2,
-        stagger: 0.15,
-        ease: "power3.out",
-      });
-
-      gsap.from(".ss-start", {
-        opacity: 0,
-        y: 15,
-        duration: 0.9,
-        delay: 0.5,
-        ease: "power3.out",
-      });
-
-      gsap.from(".ss-scene", {
-        opacity: 0,
-        scale: 0.94,
-        duration: 1.8,
-        ease: "power2.out",
-      });
-    }, page);
-
-    return () => context.revert();
-  }, [reducedMotion]);
-
+  const quiet = useContext(Journey)?.quiet;
   return (
-    <main className="ss-landing" ref={page}>
+    <main className="ss-landing" data-motion={quiet ? "off" : "on"}>
       <div className="ss-atmosphere" />
 
       <div className="ss-scene" aria-hidden="true">
-        <ShieldScene reducedMotion={false} />
+        <ShieldBoundary>
+          <Suspense fallback={<div className="ss-fallback"/>}><ShieldScene /></Suspense>
+        </ShieldBoundary>
       </div>
 
       <header className="ss-navbar">
@@ -107,7 +55,7 @@ export default function LandingPage() {
 
         <a href="/#scanner" className="ss-start">
           Start scanning
-          <span>↗</span>
+          <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
         </a>
       </section>
     </main>

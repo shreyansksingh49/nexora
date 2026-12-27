@@ -34,6 +34,11 @@ export default function VoiceClip({disabled,onUse,hasText}){
  function release(){
   clearTimeout(idle.current);engine.current?.terminate();engine.current=null;
  }
+ useEffect(()=>{
+  function freeIdle(){if(document.hidden && !job.current)release();}
+  document.addEventListener("visibilitychange",freeIdle);
+  return ()=>document.removeEventListener("visibilitychange",freeIdle);
+ },[]);
  function cancel(message="Cancelled."){
   job.current?.abort();job.current=null;release();setRunning(false);setInfo(message);
  }
@@ -57,7 +62,8 @@ export default function VoiceClip({disabled,onUse,hasText}){
    const words=text.trim().split(/\s+/u).filter(Boolean).length;
    setShort(seconds.current>=4 && words<=Math.floor(seconds.current*.65));
    setDraft(text);setInfo(text?("Clip "+seconds.current.toFixed(1)+"s · "+(lang==="hindi"?"IndicConformer":model==="base"?"Base":"Tiny")+" · Took "+((performance.now()-began)/1000).toFixed(1)+"s. Check against playback and remove sensitive details."):"No clear speech found. Try another recording.");
-   idle.current=setTimeout(release,90000);
+   if(document.hidden)release();
+   else idle.current=setTimeout(release, navigator.deviceMemory<=4 ? 20000 : 90000);
   }
   try{
    if(!clip.size||clip.size>10*1024*1024)throw Error("Choose a nonempty file up to 10 MB.");

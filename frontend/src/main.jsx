@@ -2,16 +2,16 @@ import { Overview } from "./NexoraFlow";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useRef, useState } from "react";
 import "./index.css";
-import App from "./App";
+import LandingPage from "./LandingPage";
 import { lazy, Suspense, Component } from "react";
 import "./NexoraBoot.css";
-const LandingPage = lazy(() => import("./LandingPage"));
+const App = lazy(() => import("./App"));
 class LandingBoundary extends Component {
   state = {failed:false};
   static getDerivedStateFromError(){return {failed:true}}
   render(){
     return this.state.failed
-      ? <div className="nxb"><span>NEXORA</span><a style={{color:"inherit",letterSpacing:0}} href="#scanner">Open scanner →</a></div>
+      ? this.props.fallback ?? <div className="nxb"><span>NEXORA</span><a style={{color:"inherit",letterSpacing:0}} href="#scanner">Open scanner →</a></div>
       : this.props.children;
   }
 }
@@ -108,8 +108,9 @@ function inWorkspace(){
 function NexoraRouter(){
   const [work,setWork]=useState(inWorkspace);
   const panel=useRef(null);
+  const [visited,setVisited]=useState(inWorkspace);
   useLayoutEffect(()=>{
-    const sync=()=>setWork(inWorkspace());
+    const sync=()=>{ const active=inWorkspace(); if(active)setVisited(true); setWork(active); };
     const previous=history.scrollRestoration;
     history.scrollRestoration="manual";
     window.addEventListener("hashchange",sync);
@@ -136,7 +137,9 @@ function NexoraRouter(){
   return <>
     {!work && <HomeJourney/>}
     <div className="nx-app nf-work" hidden={!work} ref={panel} tabIndex={-1}>
-      <App/>
+      {(work || visited) && <LandingBoundary fallback={<div className="nxb"><a href="/">Reload NEXORA</a></div>}>
+        <Suspense fallback={<div className="nxb" role="status">NEXORA</div>}><App/></Suspense>
+      </LandingBoundary>}
     </div>
   </>;
 }
