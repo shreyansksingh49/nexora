@@ -8,7 +8,8 @@ CREDENTIAL = (
 
 ACTION = (
     r"(?:share|send|provide|tell|disclose|give|enter|"
-    r"bhejo|bhej\s+do|batao|bata\s+do)"
+    r"bhejo|bhej\s+do|batao|bata\s+do|"
+    r"bataiye|batayein|bata\s+den)"
 )
 
 FORWARD = re.compile(
@@ -42,7 +43,6 @@ def detect_sensitive_request(text):
     for clause in clauses:
         for pattern in (FORWARD, REVERSE):
             for match in pattern.finditer(clause):
-
                 before = clause[:match.start("action")]
                 after = clause[match.end("action"):]
 
@@ -78,6 +78,8 @@ def detect_scam(message: str) -> dict:
             "within 24 hours",
             "account will be blocked",
             "last warning",
+            "turant",
+            "bank account band hone wala hai",
         ],
 
         "Suspicious payment request": [
@@ -86,7 +88,41 @@ def detect_scam(message: str) -> dict:
             "transfer money",
             "processing fee",
             "pay registration fee",
+            "registration fee",
+            "joining fee",
+            "clearance fee",
+            "release fee",
+            "pay a fee",
+            "payment required",
             "paise bhejo",
+            "pahle paise do",
+            "fees jama karo",
+            "paise transfer karo",
+            "paise transfer kar do",
+        ],
+
+        "Suspicious job offer": [
+            "work-from-home job",
+            "work from home job",
+            "guaranteed job",
+            "earn daily income",
+            "job registration",
+            "online task",
+            "joining fee",
+            "registration fee",
+        ],
+
+        "Suspicious parcel request": [
+            "parcel is held",
+            "parcel held",
+            "parcel clearance",
+            "customs clearance fee",
+            "pay to release your parcel",
+            "uw pakket is verzonden",
+            "volg uw zending",
+            "votre colis est au centre",
+            "suivre votre colis",
+            "appuyez sur le lien",
         ],
 
         "Suspicious link pattern": [
@@ -95,6 +131,10 @@ def detect_scam(message: str) -> dict:
             "verify-account",
             "login-verify",
             "claim-prize",
+            "bpostsorteercentrum",
+            "bpostibezorging",
+            "bpost/bezorging",
+            "bpost:sorteercentrum",
         ],
 
         "Prize or reward claim": [
