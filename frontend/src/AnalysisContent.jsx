@@ -1,3 +1,4 @@
+import UrlReport from "./UrlReport";
 import ReportDownload from "./ReportDownload";
 
 const riskLabels = {
@@ -14,6 +15,7 @@ function getRisk(verdict) {
 
 export default function AnalysisContent({ result }) {
   const risk = getRisk(result.verdict);
+  if (result.scanType === "URL") return <UrlReport key={result.scannedAt || result.scanInput} risk={risk} result={result} />;
   const ruleRisk = getRisk(result.rule_verdict);
   const score = result.ml_scam_score;
 
