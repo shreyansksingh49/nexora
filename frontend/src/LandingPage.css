@@ -248,3 +248,7 @@ body {
 .ss-landing[data-motion=on] .ss-heading span+span {animation-delay:.15s}
 .ss-landing[data-motion=on] .ss-start {animation:nx-arrive .9s .5s cubic-bezier(.2,.85,.25,1) backwards}
 .ss-landing[data-motion=on] .ss-scene canvas {animation:nx-shield-in 1.8s ease-out backwards}
+
+.ss-landing .ss-logo,.ss-landing .ss-menu a{display:inline-flex;align-items:center;min-height:44px}
+.ss-landing .ss-menu{max-height:calc(100dvh - 110px);overflow-y:auto}
+.ss-landing :is(a,button):focus-visible{outline:3px solid #d8f2ff;outline-offset:3px}

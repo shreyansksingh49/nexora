@@ -6,6 +6,7 @@ import VoiceClip from "./VoiceClip";
 import { ScanProgress } from "./NexoraFlow";
 import NexoraOrb from "./NexoraOrb";
 import "./Nexora.css";
+import "./MobileAccess.css";
 import {lazy, Suspense} from "react";
 const CommunityPage=lazy(()=>import("./CommunityPage"));
 import AnalysisContent from "./AnalysisContent";
@@ -38,6 +39,17 @@ function App() {
 
   const dialogRef = useRef(null);
 
+  const section = ({"#history":"history-page","#community":"community-page","#guidance":"guidance"})[route] || "scanner";
+  const shell=useRef(null);
+  useEffect(()=>{
+    const node=shell.current;
+    const header=node.querySelector(".navbar");
+    const resize=()=>node.style.setProperty("--nx-top", (header.offsetHeight+12)+"px");
+    resize();
+    const observer=new ResizeObserver(resize);
+    observer.observe(header);
+    return ()=>observer.disconnect();
+  },[]);
   const isHistoryPage = route === "#history";
   const isCommunityPage = route === "#community";
   const [seenCommunity,setSeenCommunity]=useState(isCommunityPage);
@@ -62,6 +74,8 @@ function App() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
+      if (route === "#home" || !route) return;
+      document.getElementById(section)?.focus({preventScroll:true});
       if (route === "#history" || route === "#community" || route === "") {
         window.scrollTo({
           top: route ? (document.querySelector(".nx-app")?.getBoundingClientRect().top ?? -window.scrollY) + window.scrollY : 0,
@@ -71,14 +85,14 @@ function App() {
         document
           .getElementById(route.slice(1))
           ?.scrollIntoView({
-            behavior: "smooth",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             block: "start",
           });
       }
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [route]);
+  }, [route,section]);
 
   useEffect(() => {
     if ((isHistoryPage || isCommunityPage) && dialogRef.current?.open) {
@@ -183,7 +197,13 @@ function App() {
   }
 
   return (
-    <div className="nx-shell">
+    <div className="nx-shell" ref={shell}>
+      <a className="nx-skip" href={"#"+section} onClick={e=>{
+        e.preventDefault();
+        const target=document.getElementById(section);
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"start",behavior:"instant"});
+      }}>Skip navigation</a>
       {loading && route !== "#home" && !isHistoryPage && !isCommunityPage && <ScanProgress />}
       <header className="navbar">
         <a className="brand" href="#home">
@@ -191,9 +211,10 @@ function App() {
         </a>
 
         <a className="nf-home" href="#home">← Home</a>
-        <nav>
+        <nav aria-label="Main">
           <a
             href="#scanner"
+            aria-current={section==="scanner"?"page":undefined}
             className={
               !isHistoryPage && !isCommunityPage && route !== "#guidance"
                 ? "active-nav"
@@ -212,7 +233,7 @@ function App() {
           </a>
 
           <a
-            href="#guidance"
+            href="#guidance" aria-current={section==="guidance"?"page":undefined}
             className={
               route === "#guidance" ? "active-nav" : ""
             }
@@ -246,7 +267,7 @@ function App() {
             </p>
           </section>
 
-          <div className="workspace" id="scanner">
+          <div className="workspace" id="scanner" aria-label="Scanner" role="region" tabIndex={-1}>
             <form className="panel" onSubmit={handleSubmit}>
               <div className="scanner-tabs">
                 <button
@@ -414,7 +435,7 @@ function App() {
             </section>
           </div>
 
-          <section id="guidance" className="guidance">
+          <section id="guidance" aria-label="Safety tips" tabIndex={-1} className="guidance">
             <h2>Stay protected.</h2>
 
             <div className="tips">
@@ -443,7 +464,7 @@ function App() {
         </div>
 
         {isHistoryPage && (
-          <div className="history-page">
+          <div className="history-page" id="history-page" role="region" aria-label="History" tabIndex={-1}>
             <a className="back-link" href="#scanner">
               ← Back to Scanner
             </a>
@@ -455,7 +476,7 @@ function App() {
             />
           </div>
         )}
-      <div className="community-route" hidden={!isCommunityPage}>
+      <div className="community-route" id="community-page" role="region" aria-label="Community" tabIndex={-1} hidden={!isCommunityPage}>
   {(isCommunityPage || seenCommunity) && <Suspense fallback={<p role="status">Opening Community…</p>}>
   <CommunityPage active={isCommunityPage} session={familySession} setSession={setFamilySession}/>
   </Suspense>}
@@ -467,7 +488,7 @@ function App() {
         className="result-dialog"
         aria-labelledby="dialog-title"
       >
-        <div className="nx-mobile-report-body">
+        <div className="nx-mobile-report-body" tabIndex={0} role="region" aria-label="Report details">
         <h2 id="dialog-title">Analysis Report</h2>
 
         {result && <AnalysisContent result={result} />}

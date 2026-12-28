@@ -1,5 +1,5 @@
 import InstallApp from "./InstallApp";
-import { Component, lazy, Suspense, useContext, useState } from "react";
+import { Component, lazy, Suspense, useContext, useState, useRef, useEffect } from "react";
 import { Journey } from "./Journey";
 import "./LandingPage.css";
 
@@ -12,6 +12,18 @@ class ShieldBoundary extends Component {
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef(null);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    function close(event){
+      if(event.key==="Escape"){
+        setMenuOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    document.addEventListener("keydown",close);
+    return ()=>document.removeEventListener("keydown",close);
+  },[menuOpen]);
   const quiet = useContext(Journey)?.quiet;
   return (
     <main className="ss-landing" data-motion={quiet ? "off" : "on"}>
@@ -29,7 +41,7 @@ export default function LandingPage() {
         </a>
 
         <button
-          className="ss-menu-button"
+          ref={toggle} className="ss-menu-button" aria-controls={menuOpen?"nx-menu":undefined}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
@@ -39,7 +51,7 @@ export default function LandingPage() {
         </button>
 
         {menuOpen && (
-          <nav className="ss-menu">
+          <nav id="nx-menu" className="ss-menu" aria-label="Main">
             <a href="/#scanner">Scanner</a>
             <a href="/#history">History</a>
             <a href="/#community">Community</a>

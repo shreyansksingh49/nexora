@@ -1,0 +1,40 @@
+.nx-shell .nx-skip {
+  position:fixed;top:8px;left:12px;z-index:50;padding:12px 20px;
+  color:#101619;background:#e4f4ff;border-radius:10px;
+  transform:translateY(-160%);
+}
+.nx-shell .nx-skip:focus {transform:none}
+.nx-shell :is(#scanner,#guidance,#history-page,#community-page),
+.nx-shell main :is(a,button,summary,input,textarea,select){scroll-margin-top:var(--nx-top,116px)}
+.nx-shell main :is(a,button,summary,input,textarea,select){scroll-margin-bottom:16px}
+.nx-shell main :is(button,summary),.nx-shell .navbar nav a,
+.nx-shell .navbar .brand,.nx-shell .back-link,.nx-shell .np-empty a {
+  min-height:44px;
+}
+.nx-shell .navbar nav a,.nx-shell .navbar .brand,.nx-shell .back-link,.nx-shell .np-empty a {
+  display:inline-flex;align-items:center;
+}
+.nx-shell :is(a,button,summary,textarea,input,select):focus-visible,
+.nx-shell .nx-mobile-report-body:focus-visible {
+  outline:3px solid #bce6ff;outline-offset:2px;box-shadow:0 0 0 2px #081116;
+}
+.nx-shell main :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  font-size:max(16px,1rem);max-width:100%;min-width:0;
+}
+.nx-shell .nx-mobile-report-body {overflow-wrap:anywhere}
+.nx-shell .navbar nav {flex-wrap:wrap}
+.nx-shell .nx-voice summary {gap:8px;flex-wrap:wrap}
+@media(max-width:768px){
+  .nx-shell .navbar nav a {font-size:clamp(.8125rem,3.65vw,.9375rem)}
+  .nx-shell main .text-button {font-size:.9375rem}
+  .nx-shell main :is(.input-tools,.scanner-tabs){flex-wrap:wrap}
+  .nx-shell .workspace .panel {min-width:0;overflow-wrap:anywhere}
+  .nx-shell .navbar nav {row-gap:0}
+}
+@media(max-height:480px){
+  .nf-work .nx-shell .navbar {position:static}
+  .nx-shell main * {scroll-margin-top:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-shell *, .ss-landing .ss-menu-button span {transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
