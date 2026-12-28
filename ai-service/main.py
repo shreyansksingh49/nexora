@@ -3,17 +3,17 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from portable_model import PortableModel
+from portable_model_v5 import PortableModel
 from scam_detector import detect_scam
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "scamshield_model.json"
+MODEL_PATH = BASE_DIR / "scamshield_model_hindi_v5.json"
 
 
 if not MODEL_PATH.is_file():
     raise RuntimeError(
-        "Portable model missing. Run portable_model.py first."
+        "V5 portable model missing. Run portable_model_v5.py first."
     )
 
 
