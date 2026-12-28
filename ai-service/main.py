@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -31,7 +31,7 @@ legitimate_index = classes.index("legitimate")
 app = FastAPI(
     title="ScamShield AI Engine",
     description="Portable hybrid ML scam detection",
-    version="5.1.0"
+    version="5.2.0"
 )
 
 
@@ -47,7 +47,7 @@ def home():
 
     return {
         "message": "ScamShield AI Engine is running!",
-        "version": "5.1.0",
+        "version": "5.2.0",
         "model_loaded": True,
         "runtime": "portable-python",
         "detection_type": "hybrid",
