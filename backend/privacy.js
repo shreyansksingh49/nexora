@@ -12,6 +12,8 @@ function summary(id) {
     exportedAt: new Date().toISOString(),
     account: sql("SELECT username,created_at FROM auth_users WHERE id=?").get(id),
     sessionExpiryMs: sql("SELECT expires_at FROM auth_sessions WHERE user_id=? AND expires_at>?").all(id,Date.now()).map(s=>s.expires_at),
+    recoveryEmail: sql("SELECT email FROM recovery_mail WHERE uid=?").get(id)?.email ?? null,
+    pendingRecoveryEmail: sql("SELECT email FROM recovery_codes WHERE uid=? AND purpose='verify' AND expires>?").get(id,Date.now())?.email ?? null,
     verifiedEmail: sql("SELECT email FROM family_mail WHERE uid=?").get(id)?.email ?? null,
     pendingEmail: sql("SELECT email FROM family_codes WHERE uid=? AND expires>?").get(id,Date.now())?.email ?? null,
     pushDevices: sql("SELECT count(*) n FROM family_push WHERE uid=?").get(id).n,

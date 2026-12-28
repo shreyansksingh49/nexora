@@ -4,7 +4,7 @@ import {randomBytes} from "node:crypto";
 import {execFileSync} from "node:child_process";
 const root = import.meta.dirname;
 // The retention assertions use rejected evidence created by moderation/check.
-for (const suite of [["privacyCheck.mjs"],["storageCheck.mjs"],["urlCheck.mjs"],["urlReputationCheck.mjs"],["moderation/check.mjs","securityCheck.mjs"],["familyCheck.mjs"]]) {
+for (const suite of [["accountCheck.mjs"],["privacyCheck.mjs"],["storageCheck.mjs"],["urlCheck.mjs"],["urlReputationCheck.mjs"],["moderation/check.mjs","securityCheck.mjs"],["familyCheck.mjs"]]) {
   const tmp = fs.mkdtempSync(path.join(root,suite[0]==="familyCheck.mjs"?".family-check-":".nx-check-"));
   try {
     function copy(dir) {
@@ -31,4 +31,4 @@ for (const suite of [["privacyCheck.mjs"],["storageCheck.mjs"],["urlCheck.mjs"],
     fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5});
   }
 }
-console.log("All seven backend suites passed.");
+console.log("All eight backend suites passed.");

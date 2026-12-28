@@ -1,3 +1,4 @@
+import AccountSecurity from "./AccountSecurity";
 import {AccountPrivacy,Policies} from "./Privacy";
 import Family from "./Family";
 import {ReportFields,MyReports,reportFields} from "./ReportFields";
@@ -165,6 +166,17 @@ export default function CommunityPage({session,setSession,active}) {
     }
   }
 
+  function endSession(text){
+    setSession(null);
+    setPassword("");
+    setUsername("");
+    setUpiId("");
+    setConfirmed(false);
+    setAuthMode("login");
+    clearFeedback();
+    setNotice(text);
+  }
+
   function switchMode(value) {
     setMode(value);
     setUpiId("");
@@ -185,6 +197,7 @@ export default function CommunityPage({session,setSession,active}) {
       </aside>
       <div className="np-card np-console">
 {!session ? (
+        <>
         <form
           className="panel community-auth"
           onSubmit={handleAuth}
@@ -271,6 +284,8 @@ export default function CommunityPage({session,setSession,active}) {
               : "Create Account →"}
           </button>
         </form>
+        {active && authMode==="login" && <AccountSecurity api={request} locked={busy} setLocked={setBusy} finish={endSession}/>}
+        </>
       ) : (
         <>
           <div className="community-user">
@@ -288,16 +303,10 @@ export default function CommunityPage({session,setSession,active}) {
             </button>
           </div>
 
-          {active && <AccountPrivacy key={session.token} api={request} session={session} locked={busy} setLocked={setBusy}
-            finish={text=>{
-              setSession(null);
-              setPassword("");
-              setUsername("");
-              setUpiId("");
-              setConfirmed(false);
-              clearFeedback();
-              setNotice(text);
-            }}/>}
+          {active && <>
+            <AccountSecurity key={"security"+session.token} api={request} session={session} locked={busy} setLocked={setBusy} finish={endSession}/>
+            <AccountPrivacy key={session.token} api={request} session={session} locked={busy} setLocked={setBusy} finish={endSession}/>
+          </>}
           <Family key={session.token} token={session.token} api={request}/>
           <MyReports api={request} token={session.token} revision={revision}/>
           <form

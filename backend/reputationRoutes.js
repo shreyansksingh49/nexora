@@ -1,3 +1,4 @@
+import {accountRoutes} from "./account.js";
 import {privacyRoutes} from "./privacy.js";
 import {familyRoutes} from "./family.js";
 import {userLogins,userReports} from "./security.js";
@@ -227,6 +228,7 @@ router.post("/login", authLimiter, userLogins, async (req, res, next) => {
 
     if (
       !user ||
+      !db.prepare("SELECT 1 FROM auth_users WHERE id=? AND password_hash=?").get(user.id,user.password_hash) ||
       !timingSafeEqual(
         candidateHash,
         Buffer.from(user.password_hash, "hex")
@@ -300,6 +302,7 @@ router.post("/logout", requireAuth, (req, res) => {
 moderation(router, requireAuth);
 familyRoutes(router,requireAuth);
 privacyRoutes(router,requireAuth,hashPassword);
+accountRoutes(router,requireAuth,hashPassword);
 
 router.get("/my-reports",requireAuth,lookupLimiter,mine);
 // Submit fraud report

@@ -40,6 +40,8 @@ export function Policies(){
         <p>History stores up to 50 scan types, times and risk results locally across users of this browser profile. Clear or export it in History. Signing out or deleting your account leaves it in place.</p>
         <h3>Community</h3>
         <p>We store your username, salted password hash, sessions, a keyed fingerprint of each reported UPI ID and report records. Encrypted evidence may include descriptions, dates, amounts and images. Authorised reviewers can inspect it. Closed evidence stays until cleanup or account deletion.</p>
+        <h3>Account recovery</h3>
+        <p>If you opt in, we store your recovery email separately from family alerts. Our email provider delivers one-time codes. We keep a code digest, destination and attempt count for verification. Codes expire in 10 minutes. Remove your recovery address in Account security.</p>
         <h3>Family alerts</h3>
         <p>We store contact links, alert records, optional email details and browser push subscriptions. High-risk message scans can trigger alerts. Email and push providers process delivery data. Alerts omit scanned text. Alert records older than 30 days are cleared during periodic cleanup.</p>
         <h3>Your choices</h3>
