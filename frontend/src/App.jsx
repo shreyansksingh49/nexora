@@ -1,3 +1,5 @@
+import {jsonRequest} from "./request.mjs";
+import ScanIssue from "./ScanIssue";
 import InstallApp from "./InstallApp";
 import {Policies} from "./Privacy";
 import VoiceClip from "./VoiceClip";
@@ -110,6 +112,9 @@ function App() {
     };
   }, [result]);
 
+  useEffect(()=>{
+    if(familySession && error?.status===401)setError("");
+  },[familySession,error]);
   function clearResult() {
     setResult(null);
     setError("");
@@ -148,20 +153,14 @@ function App() {
     const body = isMessageMode ? { message } : { url };
 
     try {
-      const response = await fetch(`${API_URL}${endpoint}`, {
+      const data = await jsonRequest(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: {
           ...(isMessageMode && familySession?.token ? {Authorization:"Bearer "+familySession.token}:{}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Analysis failed");
-      }
+      },{kind:isMessageMode?"message":"url",signed:Boolean(isMessageMode && familySession?.token)});
 
       await new Promise(resolve => setTimeout(resolve, Math.max(0, 2000 - (performance.now() - nxScanStart))));
       setResult({
@@ -176,7 +175,8 @@ function App() {
         data.verdict
       );
     } catch (err) {
-      setError(err.message);
+      if(err.status===401 && isMessageMode && familySession)setFamilySession(prev=>prev?.token===familySession?.token?null:prev);
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -354,10 +354,12 @@ function App() {
                 </>
               )}
 
+              {error && <ScanIssue error={error}/>}
               <button
+                hidden={Boolean(error && (error.retry || error.status===401))}
                 className="primary-button"
                 disabled={
-                  busy ||
+                  busy || Boolean(error && (error.retry || error.status===401)) ||
                   !(isMessageMode ? message : url).trim()
                 }
               >
@@ -384,11 +386,6 @@ function App() {
                 Never enter real passwords, OTPs or bank details.
               </p>
 
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
             </form>
 
             <section
@@ -404,11 +401,11 @@ function App() {
                   <h3>
                     {loading
                       ? "Analysing..."
-                      : "Ready to scan"}
+                      : error ? "No verdict available" : "Ready to scan"}
                   </h3>
 
                   <p className="muted">
-                    Your risk assessment will appear here.
+                    {error ? "Check the scanner for next steps." : "Your risk assessment will appear here."}
                   </p>
                 </div>
               ) : (

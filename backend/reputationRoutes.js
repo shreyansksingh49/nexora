@@ -110,7 +110,7 @@ function hashToken(token) {
 
 // Authentication middleware
 
-function requireAuth(req, res, next) {
+export function requireAuth(req, res, next) {
   const authorization = req.get("Authorization") || "";
 
   const match = authorization.match(

@@ -2,7 +2,7 @@ import {startReputation} from "./urlReputation.js";
 import { scanURL } from "./urlScanner.js";
 import {recordAlert} from "./family.js";
 import {dashboard} from "./moderation/page.js";
-import reputationRouter from "./reputationRoutes.js";
+import reputationRouter, {requireAuth} from "./reputationRoutes.js";
 import express from "express";
 import {secure,host,port} from "./security.js";
 import "dotenv/config";
@@ -22,7 +22,11 @@ app.get("/health", (req, res) => {
 });
 
 // Message scanner
-app.post("/api/scan/message", async (req, res) => {
+function checkSession(req,res,next){
+    if(req.get("Authorization"))return requireAuth(req,res,next);
+    next();
+}
+app.post("/api/scan/message", checkSession, async (req, res) => {
     if(!req.is("application/json"))return res.status(415).json({error:"Send JSON."});
     const { message } = req.body ?? {};
 
@@ -69,7 +73,10 @@ app.post("/api/scan/message", async (req, res) => {
     } catch (error) {
         console.error("AI service unavailable:", error.name);
 
+        if(error.name==="TimeoutError")return res.status(504).json({error:"Message scan timed out."});
+        if(error.name==="SyntaxError")return res.status(502).json({error:"Invalid AI response."});
         res.status(503).json({
+            code:"ENGINE_UNAVAILABLE",
             error: "Detection engine unavailable. Please try again."
         });
     }

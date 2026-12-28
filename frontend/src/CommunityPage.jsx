@@ -1,14 +1,15 @@
+import {jsonRequest} from "./request.mjs";
 import AccountSecurity from "./AccountSecurity";
 import {AccountPrivacy,Policies} from "./Privacy";
 import Family from "./Family";
 import {ReportFields,MyReports,reportFields} from "./ReportFields";
 import "./NexoraPages.css";
-import { memo, useState, useEffect, useRef } from "react";
+import { useCallback, memo, useState, useEffect, useRef } from "react";
 
 import { apiBase } from "./apiBase";
 const API = apiBase + "/api/reputation";
 
-async function request(endpoint, method, body, token) {
+async function send(endpoint, method, body, token) {
   const headers = {};
 
   if (body) {
@@ -19,27 +20,27 @@ async function request(endpoint, method, body, token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API}${endpoint}`, {
+  return jsonRequest(`${API}${endpoint}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(
-      data.error || data.message || "Request failed."
-    );
-
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
+  },{kind:endpoint.slice(1),signed:Boolean(token),timeout:endpoint==="/report"?35000:16000});
 }
 
 export default function CommunityPage({session,setSession,active}) {
+  const current=useRef(session?.token);
+  useEffect(()=>{current.current=session?.token;},[session]);
+  const request=useCallback(async(endpoint,method,body,token)=>{
+    try{return await send(endpoint,method,body,token);}
+    catch(error){
+      if(error.status===401 && token && current.current===token){
+        setSession(prev=>prev?.token===token?null:prev);
+        setError("Session expired. Please sign in again.");
+        setNotice("");
+      }
+      throw error;
+    }
+  },[setSession]);
   const [authMode, setAuthMode] = useState("login");
 
   const [username, setUsername] = useState("");
@@ -59,6 +60,12 @@ export default function CommunityPage({session,setSession,active}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(()=>{
+    if(!session){
+      setUpiId("");setResult(null);setConfirmed(false);setPassword("");
+    }
+  },[session]);
 
   function clearFeedback() {
     setError("");
@@ -129,7 +136,7 @@ export default function CommunityPage({session,setSession,active}) {
       }
     } catch (err) {
       if (err.status === 401) {
-        setSession(null);
+        setSession(prev=>prev?.token===session?.token?null:prev);
         setUpiId(""); setConfirmed(false);
         setError("Session expired. Please log in again.");
       } else {
@@ -158,7 +165,7 @@ export default function CommunityPage({session,setSession,active}) {
         "Signed out locally. The server session will expire automatically."
       );
     } finally {
-      setSession(null);
+      setSession(prev=>prev?.token===session?.token?null:prev);
       setUpiId("");
       setPassword("");
       setConfirmed(false);
@@ -167,7 +174,7 @@ export default function CommunityPage({session,setSession,active}) {
   }
 
   function endSession(text){
-    setSession(null);
+    setSession(prev=>prev?.token===session?.token?null:prev);
     setPassword("");
     setUsername("");
     setUpiId("");
