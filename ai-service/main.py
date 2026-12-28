@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -31,8 +31,31 @@ legitimate_index = classes.index("legitimate")
 app = FastAPI(
     title="ScamShield AI Engine",
     description="Portable hybrid ML scam detection",
-    version="5.2.0"
+    version="5.3.0"
 )
+
+
+ML_ALERT_THRESHOLD = 55.0
+
+
+def hybrid_verdict(prediction, scam_score, rule_result):
+    rule_count = len(rule_result["indicators"])
+    ml_flagged = prediction == "scam"
+
+    if (
+        rule_result["verdict"] == "HIGH_RISK"
+        or rule_result["sensitive_request"]
+        or rule_count >= 2
+        or (ml_flagged and rule_count >= 1)
+    ):
+        return "HIGH_RISK"
+
+    if rule_count >= 1 or (
+        ml_flagged and scam_score >= ML_ALERT_THRESHOLD
+    ):
+        return "MEDIUM_RISK"
+
+    return "LOW_RISK"
 
 
 class PredictionRequest(BaseModel):
@@ -47,7 +70,7 @@ def home():
 
     return {
         "message": "ScamShield AI Engine is running!",
-        "version": "5.2.0",
+        "version": "5.3.0",
         "model_loaded": True,
         "runtime": "portable-python",
         "detection_type": "hybrid",
@@ -88,48 +111,26 @@ def predict(request: PredictionRequest):
 
     indicators = list(rule_result["indicators"])
 
-    rule_count = len(indicators)
+    verdict = hybrid_verdict(
+        prediction, scam_score, rule_result
+    )
 
-    ml_flagged = prediction == "scam"
+    if prediction == "scam" and verdict != "LOW_RISK":
+        indicators.append("ML classifier flagged the message")
 
-    sensitive_request = rule_result["sensitive_request"]
-
-    if ml_flagged:
-
-        indicators.append(
-            "ML classifier flagged the message"
-        )
-
-    # Hybrid decision
-
-    if (
-        sensitive_request
-        or rule_count >= 2
-        or (ml_flagged and rule_count >= 1)
-    ):
-
-        verdict = "HIGH_RISK"
-
+    if verdict == "HIGH_RISK":
         explanation = (
             "Strong suspicious indicators were detected. "
             "Avoid sharing sensitive information and verify "
             "the sender through an official channel."
         )
-
-    elif ml_flagged or rule_count >= 1:
-
-        verdict = "MEDIUM_RISK"
-
+    elif verdict == "MEDIUM_RISK":
         explanation = (
             "Potential warning signs were detected. "
             "Verify the message before clicking, replying "
             "or making a payment."
         )
-
     else:
-
-        verdict = "LOW_RISK"
-
         explanation = (
             "No strong suspicious indicators were detected. "
             "This does not guarantee that the message is safe."
