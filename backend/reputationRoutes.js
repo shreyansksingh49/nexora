@@ -3,6 +3,7 @@ import {privacyRoutes} from "./privacy.js";
 import {familyRoutes} from "./family.js";
 import {userLogins,userReports} from "./security.js";
 import {fileReport,mine} from "./moderation/evidence.js";
+import {feedback} from "./analytics.js";
 import {moderation} from "./moderation/routes.js";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -300,6 +301,7 @@ router.post("/logout", requireAuth, (req, res) => {
 });
 
 moderation(router, requireAuth);
+feedback(router,requireAuth);
 familyRoutes(router,requireAuth);
 privacyRoutes(router,requireAuth,hashPassword);
 accountRoutes(router,requireAuth,hashPassword);

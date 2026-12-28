@@ -27,6 +27,27 @@ async function send(endpoint, method, body, token) {
   },{kind:endpoint.slice(1),signed:Boolean(token),timeout:endpoint==="/report"?35000:16000});
 }
 
+function Feedback({api,token}){
+ const [busy,setBusy]=useState(false);
+ const [status,setStatus]=useState("");
+ async function vote(answer){
+  if(busy)return;
+  setBusy(true);
+  try{
+   await api("/feedback","POST",{answer},token);
+   setStatus(answer==="clear"?"Vote removed.":"Saved your vote ("+answer+"). Thank you.");
+  }catch(e){setStatus(e.message);}
+  finally{setBusy(false);}
+ }
+ return <section className="np-card">
+  <h3>Was NEXORA helpful?</h3>
+  <p>Optional. Your latest vote replaces your previous one. Moderators see totals.</p>
+  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+   {["Yes","No","Clear"].map(x=><button type="button" key={x} disabled={busy} className="np-secondary" onClick={()=>vote(x.toLowerCase())}>{x}</button>)}
+  </div><p role="status">{status}</p>
+ </section>;
+}
+
 export default function CommunityPage({session,setSession,active}) {
   const current=useRef(session?.token);
   useEffect(()=>{current.current=session?.token;},[session]);
@@ -315,6 +336,7 @@ export default function CommunityPage({session,setSession,active}) {
             <AccountPrivacy key={session.token} api={request} session={session} locked={busy} setLocked={setBusy} finish={endSession}/>
           </>}
           <Family key={session.token} token={session.token} api={request}/>
+          <Feedback key={"feedback"+session.token} api={request} token={session.token}/>
           <MyReports api={request} token={session.token} revision={revision}/>
           <form
             className="panel community-auth"

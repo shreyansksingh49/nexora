@@ -134,7 +134,9 @@ function App() {
     setError("");
   }
 
-  function updateMessage(value) {
+  const [voice,setVoice]=useState(false);
+  function updateMessage(value,fromVoice=false) {
+    setVoice(fromVoice===true);
     setMessage(value);
     clearResult();
   }
@@ -164,17 +166,17 @@ function App() {
       ? "/api/scan/message"
       : "/api/scan/url";
 
-    const body = isMessageMode ? { message } : { url };
+    const body = isMessageMode ? { message,source:voice?"voice":"message" } : { url };
 
     try {
       const data = await jsonRequest(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: {
-          ...(isMessageMode && familySession?.token ? {Authorization:"Bearer "+familySession.token}:{}),
+          ...(familySession?.token ? {Authorization:"Bearer "+familySession.token}:{}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
-      },{kind:isMessageMode?"message":"url",signed:Boolean(isMessageMode && familySession?.token)});
+      },{kind:isMessageMode?"message":"url",signed:Boolean(familySession?.token)});
 
       await new Promise(resolve => setTimeout(resolve, Math.max(0, 2000 - (performance.now() - nxScanStart))));
       setResult({
@@ -189,7 +191,7 @@ function App() {
         data.verdict
       );
     } catch (err) {
-      if(err.status===401 && isMessageMode && familySession)setFamilySession(prev=>prev?.token===familySession?.token?null:prev);
+      if(err.status===401 && familySession)setFamilySession(prev=>prev?.token===familySession?.token?null:prev);
       setError(err);
     } finally {
       setLoading(false);
@@ -303,7 +305,7 @@ function App() {
                     Check suspicious SMS and WhatsApp messages.
                   </p>
 
-                  <VoiceClip disabled={busy} onUse={updateMessage} hasText={!!message.trim()} />
+                  <VoiceClip disabled={busy} onUse={text=>updateMessage(text,true)} hasText={!!message.trim()} />
                   <ScreenshotScanner
                     onExtract={updateMessage}
                     onBusyChange={setOcrBusy}

@@ -1,3 +1,4 @@
+import {usage} from "../analytics.js";
 import {details} from "./evidence.js";
 import {fingerprintUpiId} from "../reportStore.js";
 import {rateLimit} from "express-rate-limit";
@@ -23,7 +24,7 @@ export function moderation(router,auth){
      (SELECT count(*) FROM fraud_reports x WHERE x.subject_fingerprint=f.subject_fingerprint AND x.status='reviewed') AS reviewed
      FROM fraud_reports f LEFT JOIN nx_reviews a ON a.report_id=f.id
      WHERE f.status=? ORDER BY ${state==="pending"?"f.created_at ASC":"f.reviewed_at DESC"},f.id LIMIT 10 OFFSET ?`).all(req.user.id,state,(current-1)*10);
-   res.json({counts,rows,pages,current,reasons,user:req.user.username});
+   res.json({usage:usage(),counts,rows,pages,current,reasons,user:req.user.username});
  });
  router.post("/moderation/:id",(req,res)=>{
    const {outcome,reason}=req.body??{};

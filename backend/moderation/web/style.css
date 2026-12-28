@@ -30,3 +30,10 @@ article:has(.evidence[open]){flex-direction:column;align-items:stretch}
 .evidence summary{cursor:pointer;padding:6px 0;font-size:15px}
 .evidence p{white-space:pre-wrap}
 .evidence canvas{display:block;max-width:100%;height:auto;margin:14px auto}
+
+#metrics{margin:18px 0;padding:4px 18px;border:1px solid #42565f;border-radius:18px;background:linear-gradient(115deg,#1b282e,#10161a)}
+#metrics summary{padding:14px 0;cursor:pointer;color:#d9eaf0;font-weight:500}
+#totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+#totals div{padding:14px;background:#0f171b99;border:1px solid #ffffff18;border-radius:12px;color:#bed0d8;font-size:14px;overflow-wrap:anywhere}
+#totals strong{display:block;font-weight:400;font-size:26px;color:#edf6fa;font-variant-numeric:tabular-nums}
+@media(max-width:720px){#totals{grid-template-columns:repeat(2,minmax(0,1fr))}#totals div{padding:10px}}

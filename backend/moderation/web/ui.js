@@ -9,13 +9,13 @@ async function api(path,body){
  const r=await fetch("/api/reputation/"+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body),cache:"no-store"});
  const data=await r.json();
  if(!r.ok){
-   if(r.status===401 && token)reset();
+   if([401,403].includes(r.status) && token)reset();
    throw Error(data.error||"Request failed.");
  }
  return data;
 }
 function reset(){
- token="";version++;state="pending";page=1;
+ token="";$("totals").replaceChildren();text("period","");$("metrics").open=false;version++;state="pending";page=1;
  $("desk").hidden=$("out").hidden=true;$("login").hidden=false;
  $("confirm").close();$("decision").reset();$("rows").replaceChildren();text("name","");
 }
@@ -48,6 +48,16 @@ async function load(target=state,num=page){
  state=target;page=d.current;
  $("desk").hidden=$("out").hidden=false;$("login").hidden=true;
  text("name","SIGNED IN · "+d.user);
+ const grid=$("totals"),u=d.usage;
+ grid.replaceChildren();
+ text("period",u?"Scan counts since "+u.since+" UTC":"Usage unavailable");
+ if(u)for(const [label,value] of [
+  ["Registered accounts",u.registered],["Active · 30 days",u.active],["Successful scans",u.total],["High risk",u.high],
+  ["Messages",u.message],["Voice transcripts",u.voice],["URLs",u.url],["Helpful votes",u.yes+" / "+(u.yes+u.no)]
+ ]){
+   const card=add(grid,"div",label);
+   add(card,"strong",value);
+ }
  for(const tab of tabs){
    tab.setAttribute("aria-pressed",String(tab.dataset.state===state));
    tab.querySelector("strong").textContent=d.counts[tab.dataset.state];

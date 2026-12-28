@@ -36,6 +36,8 @@ export function Policies(){
       </> : <>
         <h3>Scanning</h3>
         <p>Screenshot text recognition and voice transcription run in your browser. Processing files may download from external providers. Review the text before scanning. Submitted messages go to our backend and AI service. URL checks send the link to our server for rules and domain-list checks without visiting the page.</p>
+        <h3>Usage and feedback</h3>
+        <p>We count completed scans by type and high-risk results, including guest scans. These totals persist after deletion. No message, URL or recording is stored for analytics. To count active accounts we keep the latest signed-in scan date in UTC for about 30 days. Optional feedback stores your latest vote until you clear it or delete your account. Moderators see totals.</p>
         <h3>On this browser</h3>
         <p>History stores up to 50 scan types, times and risk results locally across users of this browser profile. Clear or export it in History. Signing out or deleting your account leaves it in place.</p>
         <h3>Community</h3>

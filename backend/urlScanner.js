@@ -77,8 +77,9 @@ export function analyzeURL(input,list=process.env.NX_BLOCKED_HOSTS||""){
  return {verdict,indicators,hostname:host,domain,reputation:hit?"LOCAL_MATCH":blocked.length?"NO_LOCAL_MATCH":"NOT_CONFIGURED",
   explanation:(high?"Avoid opening this link. Verify through the official app.":indicators.length?"Verify the destination independently before opening.":"No configured warning signs found. Safety is not guaranteed.")+" Only the URL was checked. The page and final destination were not inspected.",demo:true};
 }
-export function scanURL(req,res){
+export function scanURL(req,res,next,onSuccess=null){
  if(!req.is("application/json"))return res.status(415).json({error:"Send JSON."});
  const result=rateDomain(analyzeURL(req.body?.url));
+ if(!result.error)onSuccess?.(result);
  return res.status(result.error?400:200).json(result);
 }

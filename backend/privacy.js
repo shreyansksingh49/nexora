@@ -9,6 +9,8 @@ function summary(id) {
   const family = " FROM family_links l JOIN auth_users a ON a.id=CASE WHEN l.sender=? THEN l.recipient ELSE l.sender END ";
   const where = " WHERE l.sender=? OR l.recipient=?";
   return {
+    lastScanDayUTC: sql("SELECT day FROM nx_activity WHERE uid=?").get(id)?.day ?? null,
+    helpfulVote: sql("SELECT answer FROM nx_votes WHERE uid=?").get(id)?.answer ?? null,
     exportedAt: new Date().toISOString(),
     account: sql("SELECT username,created_at FROM auth_users WHERE id=?").get(id),
     sessionExpiryMs: sql("SELECT expires_at FROM auth_sessions WHERE user_id=? AND expires_at>?").all(id,Date.now()).map(s=>s.expires_at),

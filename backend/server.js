@@ -1,3 +1,4 @@
+import {countScan} from "./analytics.js";
 import {startReputation} from "./urlReputation.js";
 import { scanURL } from "./urlScanner.js";
 import {recordAlert} from "./family.js";
@@ -67,6 +68,7 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
             return res.status(502).json({ error: "Unexpected AI response" });
         }
 
+        countScan(req,result,"message");
         try { recordAlert(req,result.verdict); } catch { console.warn("Family alert unavailable"); }
         res.json(result);
 
@@ -84,7 +86,7 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
 
 // URL scanner
 if (process.env.NODE_ENV !== "test") startReputation();
-app.post("/api/scan/url", scanURL);
+app.post("/api/scan/url", checkSession, (req,res)=>scanURL(req,res,undefined,result=>countScan(req,result,"url")));
 
 app.use("/admin", dashboard);
 app.use("/api/reputation", reputationRouter);

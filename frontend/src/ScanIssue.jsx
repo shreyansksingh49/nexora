@@ -16,7 +16,7 @@ export default function ScanIssue({error}){
   return <div className="ne-issue">
     <div role="alert">
       <strong>Scan incomplete</strong>
-      <p>{error.status===401?"Your session expired. Sign in for family alerts, or scan as a guest without alerts.":
+      <p>{error.status===401?"Your session expired. Sign in to continue, or scan as a guest without family alerts.":
         error.wait?"Too many requests. Your input is still here.":error.message}</p>
     </div>
     {error.status===401 && <a href="#community">Sign in</a>}
