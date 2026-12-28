@@ -7,9 +7,10 @@ import {fileURLToPath} from "node:url";
 assert(path.basename(path.dirname(fileURLToPath(import.meta.url))).startsWith(".family-check-")&&!fs.existsSync("data"));
 Object.assign(process.env,{PORT:"0",NEXORA_HOST:"127.0.0.1",NODE_ENV:"test",NEXORA_ORIGINS:"http://localhost:5173",REPORT_FINGERPRINT_SECRET:randomBytes(32).toString("hex"),RESEND_API_KEY:"mock",FAMILY_FROM:"test@example.invalid",AI_SERVICE_URL:"http://ai.invalid"});
 const real=globalThis.fetch,mail=[];
+let malformed=false;
 let verdict="HIGH_RISK";
 globalThis.fetch=async(url,options)=>{
- if(url==="http://ai.invalid/predict")return Response.json({verdict});
+ if(url==="http://ai.invalid/predict")return Response.json(malformed?{verdict}:{verdict,indicators:[],explanation:"Example"});
  assert.equal(url,"https://api.resend.com/emails");
  mail.push(JSON.parse(options.body));
  return Response.json({id:"mock"});
@@ -43,7 +44,13 @@ try{
  await call("family/verify",b,{code:"wrong"},400);
  await call("family/verify",b,{code});
  await scan(null);verdict="LOW_RISK";await scan(a);assert.equal(mail.length,1);
- verdict="HIGH_RISK";await scan(a);await scan(a);
+ verdict="HIGH_RISK";malformed=true;
+ const {usage}=await import("./analytics.js");
+ const before=usage();
+ await call("scan/message",a,{message:"private-sample"},502);
+ assert.equal(mail.length,1);assert.equal((await state(b)).events.length,0);
+ assert.deepEqual(usage(),before);
+ malformed=false;await scan(a);await scan(a);
  assert.equal(mail.length,2);assert(!JSON.stringify(mail).includes("private-sample"));
  assert.equal((await state(b)).events.length,1);assert.equal((await state(c)).events.length,0);
  assert(!JSON.stringify(await state(a)).includes("recipient@"));

@@ -5,7 +5,7 @@ import {randomUUID} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import http from "node:http";
 assert(process.env.NX_TEST_DIR===process.cwd()&&path.basename(process.cwd()).startsWith(".nx-check-"),"Run via installer in temporary directory only.");
-const stub=http.createServer((req,res)=>{res.setHeader("Content-Type","application/json");res.end('{"demo":true,"verdict":"LOW_RISK"}')});
+const stub=http.createServer((req,res)=>{res.setHeader("Content-Type","application/json");res.end('{"demo":true,"verdict":"LOW_RISK","indicators":[],"explanation":"Test"}')});
 stub.listen(0,"127.0.0.1");await once(stub,"listening");
 process.env.AI_SERVICE_URL="http://127.0.0.1:"+stub.address().port;
 const {server}=await import("./server.js");

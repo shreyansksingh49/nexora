@@ -1,3 +1,4 @@
+import {prediction,readiness} from "./engine.js";
 import {countScan} from "./analytics.js";
 import {startReputation} from "./urlReputation.js";
 import { scanURL } from "./urlScanner.js";
@@ -14,6 +15,8 @@ const AI_SERVICE_URL =
     process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
 secure(app);
+const production=process.env.NODE_ENV==="production";
+app.get("/ready",readiness(AI_SERVICE_URL,production));
 
 app.get("/health", (req, res) => {
     res.json({
@@ -63,8 +66,8 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
             });
         }
 
-        const result = await response.json();
-        if (!["LOW_RISK","MEDIUM_RISK","HIGH_RISK"].includes(result?.verdict)) {
+        const result = prediction(await response.json());
+        if (!result || (production && result.demo !== false)) {
             return res.status(502).json({ error: "Unexpected AI response" });
         }
 

@@ -29,6 +29,13 @@ export const userLogins=limiter(8,900000,{
  }
 });
 export function secure(app){
+ // Optional single reverse proxy, bound to the local machine only.
+ const proxy=process.env.NEXORA_PROXY_MODE??"direct";
+ if(!["direct","loopback"].includes(proxy))throw Error("Unsupported NEXORA_PROXY_MODE");
+ if(proxy==="loopback"){
+   if(!["127.0.0.1","::1"].includes(host))throw Error("Bind Express to loopback behind the proxy.");
+   app.set("trust proxy",(ip,hop)=>hop===0&&["127.0.0.1","::1","::ffff:127.0.0.1"].includes(ip));
+ }
  app.disable("x-powered-by");
  app.use((req,res,next)=>{
   res.set({"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY",
