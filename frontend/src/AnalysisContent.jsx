@@ -60,8 +60,8 @@ export default function AnalysisContent({ result }) {
           <p className="model-disclaimer">{report.note}</p>
         </>}
       </div>
-      <h3>Why this rating?</h3>
-      <p>{report.why}</p>
+      <h3 className="nx-rating-title">Why this rating?</h3>
+      <p className="nx-rating-reason">{report.why}</p>
 
       <h3>Detected warning signs</h3>
 

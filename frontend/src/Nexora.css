@@ -137,3 +137,13 @@
 .nx-shell .nx-cloud-choice input{width:18px;height:18px;flex:none;margin:3px 0 0;accent-color:#c1dce9}
 .nx-shell .nx-cloud-choice strong{font-size:14px;color:var(--ink);font-weight:600;display:block}
 .nx-shell .nx-cloud-choice small{font-size:12.5px;color:var(--mist);display:block;margin-top:4px;line-height:1.5}
+.nx-shell :is(.desktop-report,.result-dialog) h3.nx-rating-title {
+  font-size:1.375rem;font-weight:600;line-height:1.3;margin:22px 0 8px;
+}
+.nx-shell :is(.desktop-report,.result-dialog) p.nx-rating-reason {
+  font-size:1.125rem;line-height:1.6;margin:0 0 12px;overflow-wrap:anywhere;
+}
+@media(max-width:768px){
+  .nx-shell .result-dialog h3.nx-rating-title{font-size:1.25rem}
+  .nx-shell .result-dialog p.nx-rating-reason{font-size:1.0625rem}
+}

@@ -151,6 +151,23 @@ function App() {
     clearResult();
   }
 
+  function finishScan() {
+    if (busy || !result) return;
+    if (dialogRef.current?.open) dialogRef.current.close();
+    if (isMessageMode) {
+      setClipSelected(false);
+      setVoiceKey(key=>key+1);
+      updateMessage("");
+    } else {
+      updateUrl("");
+    }
+    requestAnimationFrame(()=>{
+      const field=shell.current?.querySelector(isMessageMode?"#message-text":"#scanner .url-input");
+      field?.focus({preventScroll:true});
+      field?.scrollIntoView({block:"center",behavior:"instant"});
+    });
+  }
+
   function changeMode(value) {
     if(value===mode)return;
     setClipSelected(false);
@@ -319,7 +336,7 @@ function App() {
                   <VoiceClip key={voiceKey} disabled={busy} onUse={text=>updateMessage(text,true)}
                     hasText={!!message.trim()} reviewing={voice} onBusy={setVoiceBusy}
                     onChangeClip={selected=>{setClipSelected(selected);updateMessage("");}} />
-                  {!clipSelected && !voice && <ScreenshotScanner
+                  {!clipSelected && !voice && <ScreenshotScanner key={voiceKey}
                     onExtract={updateMessage}
                     onBusyChange={setOcrBusy}
                     disabled={loading}
@@ -459,7 +476,13 @@ function App() {
                   </p>
                 </div>
               ) : (
-                <AnalysisContent result={result} />
+                <>
+                  <AnalysisContent result={result} />
+                  <button type="button" className="primary-button" style={{marginTop:16}}
+                    disabled={busy} onClick={finishScan}>
+                    Okay, understood
+                  </button>
+                </>
               )}
             </section>
           </div>
@@ -525,7 +548,7 @@ function App() {
         <button
           type="button"
           className="primary-button"
-          onClick={() => dialogRef.current.close()}
+          disabled={busy} onClick={finishScan}
         >
           Okay, understood
         </button>
