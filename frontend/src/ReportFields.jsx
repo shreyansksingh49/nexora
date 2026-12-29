@@ -1,13 +1,16 @@
+import {readImage,loadPixels} from "./pickerImage.mjs";
+const selections=new WeakMap();
 import {useEffect,useState} from "react";
 import "./ReportFields.css";
 
 export async function reportFields(form){
  const values=new FormData(form);
- const file=values.get("proof");
+ const selection=selections.get(form.elements.proof);
+ if(selection?.pending||selection?.error)throw Error("Wait for the screenshot preview or remove the image.");
+ const file=selection?.image;
  const data={description:values.get("story"),incident:values.get("incident"),amount:values.get("amount")};
  if(!file?.size)return data;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880)throw Error("Select a PNG, JPG or WebP screenshot up to 5 MB.");
- const bitmap=await createImageBitmap(file);
+ const bitmap=await loadPixels(file);
  try{
    const ratio=Math.min(1,1600/Math.max(bitmap.width,bitmap.height),Math.sqrt(800000/(bitmap.width*bitmap.height)));
    const c=document.createElement("canvas");
@@ -18,10 +21,11 @@ export async function reportFields(form){
    const parts=[];
    for(let i=0;i<rgb.length;i+=12288)parts.push(btoa(String.fromCharCode(...rgb.subarray(i,i+12288))));
    data.image={w,h,pixels:parts.join("")};
- }finally{bitmap.close()}
+ }finally{bitmap.removeAttribute("src")}
  return data;
 }
 export function ReportFields({busy,edited}){
+ const [issue,setIssue]=useState("");
  const [file,setFile]=useState(null);
  const [preview,setPreview]=useState("");
  useEffect(()=>{
@@ -33,12 +37,29 @@ export function ReportFields({busy,edited}){
   <label>Amount paid in ₹ (optional)<input className="community-input" name="amount" inputMode="decimal" placeholder="Leave blank if unpaid" maxLength={12}/></label>
   <label>What happened?<textarea className="community-input" name="story" minLength={15} maxLength={1200} required placeholder="Describe the request and what happened next. Leave out personal details."/></label>
   <p>Only moderators can read these details. Hide names, UPI IDs, QR codes, phone numbers, bank details, PINs and OTPs before uploading. Images are not automatically redacted.</p>
-  <label>Screenshot (optional)<input name="proof" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
-    const f=e.target.files[0];const ok=!f||(f.size>0&&f.size<=5242880&&["image/png","image/jpeg","image/webp"].includes(f.type));
-    e.target.setCustomValidity(ok?"":"Choose a PNG, JPG or WebP up to 5 MB.");e.target.reportValidity();setFile(ok?f:null);
+  <label>Screenshot (optional)<input name="proof" type="file" onChange={async e=>{
+    const input=e.currentTarget, f=input.files?.[0];
+    if(!f)return;
+    setFile(null);setPreview("");
+    const current={pending:true};selections.set(input,current);
+    input.setCustomValidity("Wait for the screenshot preview.");
+    setIssue("Checking screenshot…");
+    try{
+      const image=await readImage(f);
+      if(selections.get(input)!==current||!input.isConnected)return;
+      selections.set(input,{image});input.setCustomValidity("");setFile(image);setIssue("");
+    }catch(err){
+      if(selections.get(input)!==current||!input.isConnected)return;
+      const error=err.message||"Cannot open screenshot.";
+      input.value="";selections.set(input,{error});input.setCustomValidity(error);setIssue(error);
+    }
   }}/></label>
-  <p>PNG, JPG or WebP · 5 MB max. Submitted evidence is retained for review.</p>
-  {preview&&<><img src={preview} alt="Check your screenshot for private information"/><button type="button" onClick={e=>{e.currentTarget.form.elements.proof.value="";setFile(null);edited()}}>Remove screenshot</button></>}
+  <p role="status">{issue|| (file?"Screenshot attached. Check the preview before reporting.":"PNG, JPG or WebP · 5 MB max. If needed, choose from Downloads.")} Submitted evidence is retained for review.</p>
+  {preview&&<img src={preview} alt="Check your screenshot for private information"/>}
+  {(file||issue)&&<button type="button" onClick={e=>{
+    const input=e.currentTarget.form.elements.proof;selections.delete(input);
+    input.value="";input.setCustomValidity("");setFile(null);setPreview("");setIssue("");edited()
+  }}>Remove screenshot</button>}
  </fieldset>
 }
 export function MyReports({api,token,revision}){
