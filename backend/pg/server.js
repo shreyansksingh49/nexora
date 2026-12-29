@@ -1,0 +1,117 @@
+import db from "./db.js";
+import { prediction, readiness } from "../engine.js";
+import { countScan } from "./analytics.js";
+import { startReputation } from "../urlReputation.js";
+import { scanURL } from "../urlScanner.js";
+import { recordAlert } from "./family.js";
+import { dashboard } from "../moderation/page.js";
+import reputationRouter, { requireAuth } from "./reputationRoutes.js";
+import express from "express";
+import { secure, host, port } from "../security.js";
+import "dotenv/config";
+
+const app = express();
+
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
+
+secure(app);
+const production = process.env.NODE_ENV === "production";
+const probe = readiness(AI_SERVICE_URL, production);
+app.get("/ready", async (req, res) => {
+  try {
+    await db.health();
+    return await probe(req, res);
+  } catch {
+    return res.status(503).json({ ready: false });
+  }
+});
+
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "ScamShield backend is running",
+  });
+});
+
+// Message scanner
+function checkSession(req, res, next) {
+  if (req.get("Authorization")) return requireAuth(req, res, next);
+  next();
+}
+app.post("/api/scan/message", checkSession, async (req, res) => {
+  if (!req.is("application/json"))
+    return res.status(415).json({ error: "Send JSON." });
+  const { message } = req.body ?? {};
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      error: "Message is required",
+    });
+  }
+
+  if (message.length > 5000) {
+    return res.status(400).json({
+      error: "Message is too long",
+    });
+  }
+
+  try {
+    const response = await fetch(`${AI_SERVICE_URL}/predict`, {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "AI analysis failed",
+      });
+    }
+
+    const result = prediction(await response.json());
+    if (!result || (production && result.demo !== false)) {
+      return res.status(502).json({ error: "Unexpected AI response" });
+    }
+
+    await countScan(req, result, "message");
+    try {
+      await recordAlert(req, result.verdict);
+    } catch {
+      console.warn("Family alert unavailable");
+    }
+    res.json(result);
+  } catch (error) {
+    console.error("AI service unavailable:", error.name);
+
+    if (error.name === "TimeoutError")
+      return res.status(504).json({ error: "Message scan timed out." });
+    if (error.name === "SyntaxError")
+      return res.status(502).json({ error: "Invalid AI response." });
+    res.status(503).json({
+      code: "ENGINE_UNAVAILABLE",
+      error: "Detection engine unavailable. Please try again.",
+    });
+  }
+});
+
+// URL scanner
+if (process.env.NODE_ENV !== "test") startReputation();
+app.post("/api/scan/url", checkSession, (req, res) =>
+  scanURL(
+    req,
+    res,
+    undefined,
+    async (result) => void (await countScan(req, result, "url")),
+  ),
+);
+
+app.use("/admin", dashboard);
+app.use("/api/reputation", reputationRouter);
+
+export const server = app.listen(port, host, () => {
+  console.log("NEXORA backend listening on", host, server.address().port);
+});
