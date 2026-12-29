@@ -1,5 +1,6 @@
 import db from "./db.js";
 import { createContextualScanner, groqClient } from "./contextual.js";
+import { voiceRouter, groqVoiceProvider } from "./voice.js";
 import { prediction, readiness, allowsEngineMode } from "../engine.js";
 import { countScan } from "./analytics.js";
 import { startReputation } from "../urlReputation.js";
@@ -25,6 +26,11 @@ const contextualScan = createContextualScanner({
   enabled: contextualEnabled,
   provider: contextualEnabled && key ? groqClient(key) : undefined,
 });
+const voiceEnabled = (!production || preview) && process.env.NEXORA_CLOUD_VOICE === "1";
+app.use("/api/scan/voice", voiceRouter({
+  enabled: voiceEnabled,
+  provider: voiceEnabled && key ? groqVoiceProvider(key) : undefined,
+}));
 const probe = readiness(AI_SERVICE_URL, production, preview);
 app.get("/ready", async (req, res) => {
   try {

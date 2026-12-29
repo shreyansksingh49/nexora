@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import "./VoiceClip.css";
+import {apiBase} from "./apiBase";
+import {voiceWav,VOICE_RATE} from "./voiceWav.mjs";
 
 const maxSeconds=60;
 function inspect(file,signal){
@@ -25,6 +27,7 @@ export default function VoiceClip({disabled,onUse,hasText}){
  const [model,setModel]=useState("base"),[verified,setVerified]=useState(false);
  const [short,setShort]=useState(false),[play,setPlay]=useState("");
  const seconds=useRef(0);
+ const [cloudConsent,setCloudConsent]=useState(false);
  useEffect(()=>{
   if(!clip||clip.size>10485760){setPlay("");return}
   const local=URL.createObjectURL(clip);
@@ -46,14 +49,15 @@ export default function VoiceClip({disabled,onUse,hasText}){
   job.current?.abort();clearTimeout(idle.current);engine.current?.terminate();
  },[]);
  function reset(){
-  cancel("");setDraft("");setClip(null);if(input.current)input.current.value="";
+  cancel("");setCloudConsent(false);setDraft("");setClip(null);if(input.current)input.current.value="";
  }
- async function start(){
-  if(!clip||disabled||job.current)return;
+ async function start(cloud=false){
+  if(!clip||disabled||job.current||(cloud&&!cloudConsent))return;
+  setCloudConsent(false);
   const began=performance.now();
   const controller=new AbortController(),signal=controller.signal;
   job.current=controller;clearTimeout(idle.current);setVerified(false);setShort(false);setRunning(true);setDraft("");setInfo("Reading recording…");
-  const timer=setTimeout(()=>cancel("This is taking too long. Use a shorter clip or paste text."),240000);
+  const timer=setTimeout(()=>cancel("This is taking too long. Use a shorter clip or paste text."),cloud?45000:240000);
   signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
   function finish(text,err){
    if(signal.aborted||job.current!==controller)return;
@@ -61,14 +65,14 @@ export default function VoiceClip({disabled,onUse,hasText}){
    if(err){release();setInfo(err);return}
    const words=text.trim().split(/\s+/u).filter(Boolean).length;
    setShort(seconds.current>=4 && words<=Math.floor(seconds.current*.65));
-   setDraft(text);setInfo(text?("Clip "+seconds.current.toFixed(1)+"s · "+(lang==="hindi"?"IndicConformer":model==="base"?"Base":"Tiny")+" · Took "+((performance.now()-began)/1000).toFixed(1)+"s. Check against playback and remove sensitive details."):"No clear speech found. Try another recording.");
+   setDraft(text);setInfo(text?("Clip "+seconds.current.toFixed(1)+"s · "+(cloud?"Groq Whisper":lang==="hindi"?"IndicConformer":model==="base"?"Base":"Tiny")+" · Took "+((performance.now()-began)/1000).toFixed(1)+"s. Check against playback and remove sensitive details."):"No clear speech found. Try another recording.");
    if(document.hidden)release();
    else idle.current=setTimeout(release, navigator.deviceMemory<=4 ? 20000 : 90000);
   }
   try{
    if(!clip.size||clip.size>10*1024*1024)throw Error("Choose a nonempty file up to 10 MB.");
    await inspect(clip,signal);if(signal.aborted)return;
-   const ctx=new OfflineAudioContext(1,1,16000);
+   const ctx=new OfflineAudioContext(1,1,VOICE_RATE);
    const audio=await ctx.decodeAudioData(await clip.arrayBuffer());
    if(signal.aborted)return;
    if(audio.duration>maxSeconds||audio.numberOfChannels>2)throw Error("Use a mono or stereo recording up to 60 seconds.");
@@ -79,28 +83,49 @@ export default function VoiceClip({disabled,onUse,hasText}){
     for(let i=0;i<pcm.length;i++)pcm[i]+=samples[i]/audio.numberOfChannels;
    }
    if(!pcm.some(v=>Math.abs(v)>.001))throw Error("No audible signal. Try a clearer recording.");
+   if(cloud){
+    if(audio.sampleRate!==VOICE_RATE)throw Error("Unable to prepare the clip. Try another recording.");
+    release();
+    setInfo("Transcribing with Groq…");
+    const response=await fetch(apiBase+"/api/scan/voice",{
+      method:"POST",headers:{"Content-Type":"audio/wav","X-Nexora-Voice-Consent":"1"},
+      body:voiceWav(pcm),signal,cache:"no-store",redirect:"error",
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok)throw Error(typeof data?.error==="string"?data.error:"Cloud transcription unavailable. Try the local option or paste the words.");
+    if(typeof data?.text!=="string"||data.text.length>5000||data.model!=="whisper-large-v3-turbo")
+      throw Error("Unexpected speech result. Try another recording.");
+    finish(data.text.trim());
+    return;
+   }
    setInfo("Starting local transcription…");
    const worker=engine.current??=new Worker(new URL(lang==="hindi"?"voice-v1/hindi.js?v=3":"voice-v1/transcribe.js?v=2",document.baseURI),{type:"module"});
-   worker.onerror=()=>finish("","Speech engine unavailable. Check the connection or paste the transcript.");
+   worker.onerror=()=>finish("","On-device speech engine unavailable. Try optional cloud transcription or paste the words.");
    worker.onmessage=({data})=>{
     if(signal.aborted)return;
     if(data.status)setInfo(data.status);else finish(data.text||"",data.error);
    };
    worker.postMessage({model,language:lang,pcm},[pcm.buffer]);
-  }catch(err){finish("",err.name==="Error"?err.message:"Cannot decode this clip. Try a shorter MP3 or WAV file.")}
+  }catch(err){finish("",err.name==="Error"?err.message:cloud?"Cloud transcription could not complete. Try again or enter the words manually.":"Cannot decode this clip. Try a shorter MP3 or WAV file.")}
  }
  return <details className="nx-voice" onToggle={e=>{if(!e.currentTarget.open)reset()}}>
   <summary><span aria-hidden="true">▏▎▉▍▏</span> Scan a voice clip <small>Beta</small></summary>
-  <p>Only use recordings you have permission to process. Audio stays on this device. First use loads about 159 MB for Hindi, 102 MB for Base or 66 MB for Tiny. Switching models loads additional files.</p>
-  <label>Spoken language<select disabled={running||disabled} value={lang} onChange={e=>{release();setVerified(false);setShort(false);setLang(e.target.value);setDraft("");setInfo("")}}>
+  <p>Only use recordings you have permission to process. On-device transcription keeps audio on this device. First local use loads about 159 MB for Hindi, 102 MB for Base or 66 MB for Tiny. Switching models loads additional files.</p>
+  <label>Spoken language<select disabled={running||disabled} value={lang} onChange={e=>{release();setVerified(false);setShort(false);setLang(e.target.value);setCloudConsent(false);setDraft("");setInfo("")}}>
    <option value="english">English</option><option value="hindi">Hindi / Hinglish (experimental)</option>
   </select></label>
   {lang==="hindi"?<p>IndicConformer · Hindi text. Replay and check names, numbers and words like “मत” and “नहीं”. Mixed English may be inaccurate.</p>:<label>Speech model<select disabled={running||disabled} value={model} onChange={e=>{release();setModel(e.target.value);setInfo("Press Transcribe to use this model.");setDraft("");setShort(false);setVerified(false)}}>
    <option value="base">Whisper Base · higher detail</option><option value="model">Whisper Tiny · faster</option>
   </select></label>}
-  <label>Audio · 60 sec max · 10 MB<input ref={input} disabled={running||disabled} type="file" accept=".wav,.mp3,.m4a,.ogg,.webm,audio/*" onChange={e=>{setVerified(false);setShort(false);setClip(e.target.files[0]||null);setDraft("");setInfo("")}}/></label>
+  <label>Audio · 60 sec max · 10 MB<input ref={input} disabled={running||disabled} type="file" accept=".wav,.mp3,.m4a,.ogg,.webm,audio/*" onChange={e=>{setVerified(false);setShort(false);setClip(e.target.files[0]||null);setCloudConsent(false);setDraft("");setInfo("")}}/></label>
   {play&&<audio aria-label="Play original clip" controls preload="metadata" src={play} style={{width:"100%",display:"block",marginBottom:10}}/>}
-  {running?<button type="button" onClick={()=>cancel()}>Cancel transcription</button>:<button type="button" disabled={!clip||disabled} onClick={start}>{draft?"Transcribe again":"Transcribe on device"}</button>}
+  {running?<button type="button" onClick={()=>cancel()}>Cancel transcription</button>:<button type="button" disabled={!clip||disabled} onClick={()=>start(false)}>{draft?"Transcribe again on device":"Transcribe on device"}</button>}
+  {!running && clip && <div className="nx-voice-cloud">
+    <label className="nx-voice-consent"><input type="checkbox" checked={cloudConsent} disabled={disabled}
+      onChange={e=>setCloudConsent(e.target.checked)}/><span>Allow this clip's audio to be sent to Groq Whisper for cloud transcription.</span></label>
+    <p>Optional faster alternative without downloading speech models. Audio may contain private information and cannot be masked before transcription. Only share recordings you have permission to share. Groq automatically detects the language.</p>
+    <button type="button" disabled={!cloudConsent||disabled} onClick={()=>start(true)}>Transcribe with Groq</button>
+  </div>}
   <p role="status" aria-live="polite">{info}</p>
   {draft!==""&&<>
   {short&&<p role="alert" style={{color:"#f7c18c"}}>Very few words for this clip. The transcript may be incomplete. Replay the audio, retry or enter the correct words manually.</p>}

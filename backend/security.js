@@ -46,7 +46,7 @@ export function secure(app){
   if(origin&&!origins.has(origin))return res.status(403).json({error:"Origin not allowed."});
   next();
  });
- app.use(cors({origin:[...origins],methods:["GET","POST","OPTIONS"],exposedHeaders:["Retry-After"],allowedHeaders:["Content-Type","Authorization"],maxAge:600}));
+ app.use(cors({origin:[...origins],methods:["GET","POST","OPTIONS"],exposedHeaders:["Retry-After"],allowedHeaders:["Content-Type","Authorization","X-Nexora-Voice-Consent"],maxAge:600}));
  app.use("/api/scan",limiter(30));
  app.use("/api",express.json({limit:"32kb",inflate:false}));
  app.use("/api", (err,req,res,next)=>{

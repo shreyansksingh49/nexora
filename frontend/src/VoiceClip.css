@@ -11,3 +11,8 @@
 .nx-shell .nx-voice button:disabled{opacity:.55;cursor:default}
 .nx-shell .nx-voice input::file-selector-button{color:#cce2ed;background:transparent;border:none;margin-right:8px;padding:0}
 .nx-shell .nx-voice textarea{width:100%;min-height:115px;margin-top:6px;font-size:16px}
+
+.nx-shell .nx-voice-cloud{border:1px solid #465158;border-radius:10px;margin-top:12px;padding:10px 12px;background:#10171b}
+.nx-shell .nx-voice-cloud .nx-voice-consent{display:flex;gap:10px;align-items:flex-start;margin:0;color:#e2e8eb}
+.nx-shell .nx-voice-cloud input[type=checkbox]{width:18px;min-height:18px;height:18px;flex:none;padding:0;margin:3px 0 0;accent-color:#bfd8e5}
+.nx-shell .nx-voice-cloud p{font-size:12.5px;margin:7px 0;color:#b3c3cc}
