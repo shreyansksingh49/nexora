@@ -6,6 +6,7 @@ export function prediction(d){
     d.indicators.length>64||!d.indicators.every(s=>text(s,512)))return null;
  const out={verdict:d.verdict,explanation:d.explanation,indicators:d.indicators};
  const checks={
+  risk_score:x=>score(x)&&Number.isInteger(x),next_step:x=>text(x,512),
   demo:x=>typeof x==="boolean",rule_verdict:x=>risks.has(x),
   ml_scam_score:score,ml_legitimate_score:score,
   ml_prediction:x=>["scam","legitimate"].includes(x),

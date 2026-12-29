@@ -1,4 +1,4 @@
-import {downloadJSON} from "./Privacy";
+import {exportHistory} from "./historyPdf.mjs";
 import "./NexoraPages.css";
 import { useState, useEffect } from "react";
 
@@ -86,6 +86,15 @@ export function useScanHistory() {
 }
 
 export default function ScanHistory({ history, clearHistory, storageError }) {
+  const [saving,setSaving]=useState(false);
+  const [exportError,setExportError]=useState("");
+  async function saveHistory(){
+    if(saving||!rows.length)return;
+    setSaving(true);setExportError("");
+    try{await exportHistory(rows,kind,risk);}
+    catch{setExportError("Could not export the PDF. Check your connection and retry.");}
+    finally{setSaving(false);}
+  }
   const [kind,setKind]=useState("All");
   const [risk,setRisk]=useState("All");
   const counts=Object.keys(riskLabels).map(key=>({
@@ -101,13 +110,14 @@ export default function ScanHistory({ history, clearHistory, storageError }) {
         <h1>Scan history</h1>
         <p>Your latest 50 scans. Message text and URLs stay out of your history.</p>
       </div>
-      <button type="button" className="np-secondary" disabled={!history.length}
-        onClick={()=>downloadJSON("history",history)}>Export history</button>
+      <button type="button" className="np-secondary" disabled={saving||!rows.length}
+        onClick={saveHistory}>{saving?"Preparing PDF...":"Export PDF ("+rows.length+")"}</button>
       <button type="button" className="np-secondary" disabled={!history.length}
         onClick={()=>{if(window.confirm("Clear all scan history in this browser?")){clearHistory();reset();}}}>
         Clear history
       </button>
     </header>
+    {exportError && <p role="alert" className="error">{exportError}</p>}
     {storageError && <p className="error" role="alert">Browser storage unavailable. Scans may disappear on refresh.</p>}
     <div className="np-card np-overview">
       <div className="np-totals">

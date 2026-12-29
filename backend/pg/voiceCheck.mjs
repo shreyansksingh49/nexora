@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import {once} from "node:events";
-import {voiceRouter,validVoiceWav,VOICE_MODEL} from "./voice.js";
+import {voiceRouter,validVoiceWav,VOICE_MODEL,groqVoiceProvider,selectWhisper} from "./voice.js";
 import {voiceWav,VOICE_RATE,VOICE_LIMIT} from "../../frontend/src/voiceWav.mjs";
 
 const clip=Buffer.from(voiceWav(Float32Array.from({length:VOICE_RATE},(_,i)=>.3*Math.sin(i*.2))));
@@ -16,14 +16,31 @@ assert(!validVoiceWav(clip.subarray(0,43)));
 assert.throws(()=>voiceWav(new Float32Array(VOICE_LIMIT+1)));
 console.log("PASS: canonical WAV, silence, format and duration checks");
 
+assert.equal(selectWhisper([{id:VOICE_MODEL},{id:"whisper-large-v3"}]),"whisper-large-v3");
+assert.equal(selectWhisper([{id:VOICE_MODEL},{id:"whisper-large-v3",active:false}]),VOICE_MODEL);
+assert.equal(selectWhisper([{id:"other"}]),undefined);
+for(const discovery of [true,false]){
+  let listings=0;
+  const provider=groqVoiceProvider("mock",{
+    models:{list:async()=>{listings++;if(!discovery)throw Error();return {data:[{id:"whisper-large-v3"}]};}},
+    audio:{transcriptions:{create:async({model})=>({text:model})}}
+  });
+  for(let i=0;i<2;i++){
+    const output=await provider(clip,new AbortController().signal);
+    assert.equal(output.model,discovery?"whisper-large-v3":VOICE_MODEL);
+    assert.equal(output.text,output.model);
+  }
+  assert.equal(listings,1);
+}
+console.log("PASS: automatic speech model selection, caching and discovery fallback");
 let calls=0,mode="success",time=0,release;
 const mock=async (audio,signal)=>{
   calls++;assert.deepEqual(audio,clip);assert(signal instanceof AbortSignal);
   if(mode==="error")throw Error("PRIVATE upstream response");
   if(mode==="invalid")return {text:"invalid"};
   if(mode==="timeout")return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(Error("timeout")),{once:true}));
-  if(mode==="concurrent")return new Promise(resolve=>{release=()=>resolve("Synthetic transcript.");});
-  return "Synthetic transcript.";
+  if(mode==="concurrent")return new Promise(resolve=>{release=()=>resolve({text:"Synthetic transcript.",model:VOICE_MODEL});});
+  return {text:"Synthetic transcript.",model:VOICE_MODEL};
 };
 function setup(){
   const app=express();

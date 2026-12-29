@@ -11,7 +11,7 @@ const low = local("LOW_RISK");
 const high = local("HIGH_RISK");
 function reply(verdict = "HIGH_RISK", reason = "Unexpected prize and link request.") {
   return {choices:[{finish_reason:"stop",message:{content:JSON.stringify({
-    results:[{id:"scan", verdict, reason}]
+    results:[{id:"scan", verdict, reason, score:verdict==="HIGH_RISK"?91:10, signs:verdict==="LOW_RISK"?[]:["Unexpected prize"], action:"Verify independently."}]
   })}}]};
 }
 let calls = 0;
@@ -37,6 +37,19 @@ const result = await active(sample,true,async()=>{throw Error("Local must not ov
 assert.equal(result.verdict,"HIGH_RISK");
 assert.equal(result.detection_type,"contextual");
 assert.equal(result.demo,true);
+assert.equal(result.risk_score,91);
+assert.equal(result.next_step,"Verify independently.");
+for(const patch of [{score:10},{score:101},{score:"91"},{signs:[]},{action:""},{signs:[null]}]){
+ const mock=reply();
+ const msg=mock.choices[0].message;
+ const doc=JSON.parse(msg.content);
+ Object.assign(doc.results[0],patch);
+ msg.content=JSON.stringify(doc);
+ assert.throws(()=>parseContextual(mock));
+}
+assert.equal(prediction({...result,risk_score:101}),null);
+const limitedResult=await active(sample,false,async()=>({...await low(10000),ml_scam_score:22.5}));
+assert.equal(prediction(limitedResult).ml_scam_score,22.5);
 assert.deepEqual(prediction(result),result);
 assert.equal(calls,1);
 const benign = createContextualScanner({enabled:true,provider:async()=>reply("LOW_RISK","Routine notice.")});
@@ -57,7 +70,7 @@ console.log("PASS: Basic input and output masking");
 for (const bad of [
   {}, {choices:[{finish_reason:"length",message:{content:"{}"}}]},
   {choices:[{finish_reason:"stop",message:{content:"not json"}}]},
-  reply("SAFE"), reply("HIGH_RISK","  "), reply("HIGH_RISK","x".repeat(401)),
+  reply("SAFE"), reply("HIGH_RISK","  "), reply("HIGH_RISK","x".repeat(901)),
   {choices:[{finish_reason:"stop",message:{content:'{"results":[{"id":"wrong","verdict":"HIGH_RISK","reason":"bad"}]}'}}]},
 ]) {
   assert.throws(()=>parseContextual(bad));

@@ -19,21 +19,39 @@ export function validVoiceWav(wav) {
   return false;
 }
 
-export function groqVoiceProvider(apiKey) {
-  let client;
+// Prefer multilingual full Whisper. Cache the provider catalogue for five minutes.
+// If discovery fails, use the previously tested Turbo model. Never resend audio.
+export function selectWhisper(list) {
+  const available = new Set(list.filter(m=>m.active!==false).map(m=>m.id));
+  return ["whisper-large-v3",VOICE_MODEL].find(id=>available.has(id));
+}
+export function groqVoiceProvider(apiKey, suppliedClient) {
+  let selected, expires=0;
+  let client=suppliedClient;
   return async (wav,signal) => {
     if (!client) {
       const {default:Groq}=await import("groq-sdk");
       client=new Groq({apiKey,timeout:18000,maxRetries:0,logLevel:"off"});
     }
+    if (Date.now()>=expires) {
+      try {
+        const list=await client.models.list({signal,timeout:1800,maxRetries:0});
+        selected=selectWhisper(list.data);
+        expires=Date.now()+300000;
+      } catch {
+        selected=VOICE_MODEL;
+        expires=Date.now()+30000;
+      }
+    }
+    if (!selected || signal.aborted) throw Error("Speech model unavailable");
     // Intentionally auto-detect spoken language for mixed Hindi/English.
     const response=await client.audio.transcriptions.create({
       file:new File([wav],"clip.wav",{type:"audio/wav"}),
-      model:VOICE_MODEL,
+      model:selected,
       response_format:"json",
       temperature:0,
     },{signal,timeout:18000,maxRetries:0});
-    return response?.text;
+    return {text:response?.text,model:selected};
   };
 }
 
@@ -42,7 +60,7 @@ export function voiceRouter({enabled,provider,now=Date.now,deadlineMs=18000}) {
   const attempts=[];
   let uploads=0, active=0;
   router.post("/",(req,res,next)=>{
-    if (!enabled || !provider) return res.status(503).json({error:"Cloud transcription is unavailable. Use on-device transcription or paste the words manually."});
+    if (!enabled || !provider) return res.status(503).json({error:"Cloud transcription is unavailable. Paste the words manually."});
     if (req.get("X-Nexora-Voice-Consent")!=="1") return res.status(400).json({error:"Explicit consent is required for cloud transcription."});
     if (!req.is("audio/wav")) return res.status(415).json({error:"Audio must be a mono 16 kHz WAV."});
     if (uploads>=2) return res.status(429).json({error:"Speech scanner busy. Try again shortly."});
@@ -58,7 +76,7 @@ export function voiceRouter({enabled,provider,now=Date.now,deadlineMs=18000}) {
     while(attempts.length && attempts[0]<=time-86400000) attempts.shift();
     if (active>=1 || attempts.length>=MAX_ATTEMPTS_PER_DAY ||
         attempts.filter(t=>t>time-60000).length>=MAX_ATTEMPTS_PER_MINUTE)
-      return res.status(429).json({error:"Cloud transcription is at its temporary usage limit. Try on-device transcription or paste the words."});
+      return res.status(429).json({error:"Cloud transcription is at its temporary usage limit. Try later or paste the words."});
     active++;attempts.push(time);
     const controller=new AbortController();
     let timer,finished=false;
@@ -69,14 +87,15 @@ export function voiceRouter({enabled,provider,now=Date.now,deadlineMs=18000}) {
       const deadline=new Promise((_,reject)=>{
         timer=setTimeout(()=>{controller.abort();reject(Error("Voice deadline"));},deadlineMs);
       });
-      const text=await Promise.race([provider(wav,controller.signal),deadline]);
-      if (typeof text!=="string" || text.length>5000)
+      const result=await Promise.race([provider(wav,controller.signal),deadline]);
+      const {text,model}=result;
+      if (!["whisper-large-v3",VOICE_MODEL].includes(model) || typeof text!=="string" || text.length>5000)
         return res.status(502).json({error:"Speech engine returned an invalid transcript. Try a shorter clip or enter the words manually."});
-      if (!res.destroyed) res.json({text:text.trim(),model:VOICE_MODEL});
+      if (!res.destroyed) res.json({text:text.trim(),model});
     }catch{
       // Provider error bodies and audio are never logged. No automatic retries.
       if (!res.destroyed) res.status(controller.signal.aborted?504:503).json({
-        error:"Cloud transcription is temporarily unavailable. Retry manually or use the local option."
+        error:"Cloud transcription is temporarily unavailable. Try later or paste the words."
       });
     }finally{
       finished=true;clearTimeout(timer);res.removeListener("close",abort);active--;

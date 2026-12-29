@@ -1,3 +1,4 @@
+import {messageReport} from "./messageReport.mjs";
 import { ReportButton } from "./NexoraFlow";
 import { useState } from "react";
 let jsPDF;
@@ -28,7 +29,7 @@ const risks = {
 
 export default function ReportDownload({ result }) {
   const [error, setError] = useState("");
-  const [includeInput, setIncludeInput] = useState(true);
+  const [includeInput, setIncludeInput] = useState(false);
 
   async function downloadReport() {
     setError("");
@@ -36,7 +37,9 @@ export default function ReportDownload({ result }) {
     try {
       await document.fonts.ready;
 
+      const report=messageReport(result);
       const doc = new jsPDF();
+      doc.setProperties({title:"NEXORA | Scam analysis report",author:"NEXORA",creator:"NEXORA"});
       const W = doc.internal.pageSize.getWidth();
       const M = 16;
       const CW = W - M * 2;
@@ -60,7 +63,7 @@ export default function ReportDownload({ result }) {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(23);
         doc.setTextColor(56, 189, 248);
-        doc.text("ScamShield", M, 13);
+        doc.text("NEXORA", M, 13);
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(10);
@@ -240,7 +243,7 @@ export default function ReportDownload({ result }) {
 
           if (index < lines.length) {
             newPage();
-            section("Scanned input (continued)");
+            section("Continued");
           }
         }
       }
@@ -288,7 +291,7 @@ export default function ReportDownload({ result }) {
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...risk.color);
 
-      doc.text(risk.label, M + 7, y + 17);
+      doc.text(report.title, M + 7, y + 17);
 
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
@@ -302,75 +305,27 @@ export default function ReportDownload({ result }) {
         paragraph("Detection engine: Limited local detection. Independent verification required.", 10);
       }
 
-      // ML classification card
-
-      const score = result.ml_scam_score;
-
-      if (
-        result.detection_type === "hybrid" &&
-        Number.isFinite(score) &&
-        score >= 0 &&
-        score <= 100
-      ) {
-        ensureSpace(43);
-
-        doc.setFillColor(248, 250, 252);
-        doc.setDrawColor(226, 232, 240);
-
-        doc.roundedRect(M, y, CW, 35, 3, 3, "FD");
-
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(15, 23, 42);
-
-        doc.text("ML scam score", M + 5, y + 8);
-
-        doc.setTextColor(2, 132, 199);
-        doc.text(
-          `${score.toFixed(2)}/100`,
-          W - M - 5,
-          y + 8,
-          { align: "right" }
-        );
-
-        doc.setFillColor(226, 232, 240);
-        doc.roundedRect(
-          M + 5, y + 13, CW - 10, 4, 2, 2, "F"
-        );
-
-        if (score > 0) {
-          doc.setFillColor(2, 132, 199);
-          doc.rect(
-            M + 5,
-            y + 13,
-            ((CW - 10) * score) / 100,
-            4,
-            "F"
-          );
-        }
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(10);
-        doc.setTextColor(51, 65, 85);
-
-        const ruleRisk =
-          risks[result.rule_verdict]?.label || "Uncertain";
-
-        doc.text(
-          `Rule-based assessment: ${ruleRisk}`,
-          M + 5,
-          y + 25
-        );
-
-        doc.setFontSize(9);
-        doc.text(
-          "Model score is not a verified scam probability.",
-          M + 5,
-          y + 31
-        );
-
-        y += 39;
+      if(report.score!==null){
+        ensureSpace(28);
+        paragraph(report.label+"  "+report.score+"%",14,risk.color,true);
+        doc.setFillColor(226,232,240);
+        doc.rect(M,y,CW,2,"F");
+        doc.setFillColor(...risk.color);
+        if(report.score>0)doc.rect(M,y,CW*report.score/100,2,"F");
+        y+=8;
+        paragraph(report.note,10);
       }
+      function detail(value){
+        if(/[^\x20-\x7E]/.test(value))drawScannedInput(value);
+        else paragraph(value);
+      }
+      section("Why this rating?");
+      detail(report.why);
+      section("Detected warning signs");
+      if(report.signs.length)report.signs.forEach(sign=>detail("- "+sign));
+      else paragraph("No specific warning signs detected.");
+      section("What to do next");
+      detail(report.action);
 
       // Scanned input
 
@@ -380,24 +335,6 @@ export default function ReportDownload({ result }) {
         drawScannedInput(result.scanInput);
       } else {
         paragraph("Original input omitted from report.");
-      }
-
-      // Analysis details
-
-      section("Analysis Summary");
-
-      paragraph(
-        result.explanation || "No explanation available."
-      );
-
-      section("Detected Warning Signs");
-
-      if (result.indicators?.length) {
-        result.indicators.forEach((item) => {
-          paragraph(`- ${item}`);
-        });
-      } else {
-        paragraph("No specific warning signs detected.");
       }
 
       // Dynamic safety recommendations
@@ -440,7 +377,7 @@ export default function ReportDownload({ result }) {
         doc.setFontSize(9);
         doc.setTextColor(100, 116, 139);
 
-        doc.text("ScamShield | Prototype report", M, 287);
+        doc.text("NEXORA | Prototype report", M, 287);
 
         doc.text(
           `${page} / ${pageCount}`,
@@ -450,7 +387,7 @@ export default function ReportDownload({ result }) {
         );
       }
 
-      doc.save(`ScamShield-Report-${Date.now()}.pdf`);
+      doc.save(`NEXORA-Report-${Date.now()}.pdf`);
     } catch {
       setError("Unable to generate report. Please try again.");
     }

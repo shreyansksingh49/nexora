@@ -56,7 +56,9 @@ function App() {
   const [seenCommunity,setSeenCommunity]=useState(isCommunityPage);
   useEffect(()=>{if(isCommunityPage)setSeenCommunity(true);},[isCommunityPage]);
   const isMessageMode = mode === "message";
-  const busy = loading || ocrBusy;
+  const [voiceBusy,setVoiceBusy]=useState(false);
+  const [clipSelected,setClipSelected]=useState(false);
+  const busy = loading || ocrBusy || voiceBusy;
 
   useEffect(() => {
     function handleNavigation() {
@@ -135,6 +137,7 @@ function App() {
     setError("");
   }
 
+  const [voiceKey,setVoiceKey]=useState(0);
   const [voice,setVoice]=useState(false);
   function updateMessage(value,fromVoice=false) {
     setVoice(fromVoice===true);
@@ -149,17 +152,20 @@ function App() {
   }
 
   function changeMode(value) {
+    if(value===mode)return;
+    setClipSelected(false);
     setMode(value);
     setContextualConsent(false);
     clearResult();
   }
 
+  const needsReview=isMessageMode && voice && !contextualConsent;
   async function handleSubmit(e) {
     e.preventDefault();
 
     const value = isMessageMode ? message : url;
 
-    if (busy || !value.trim()) return;
+    if (busy || needsReview || !value.trim()) return;
 
     const nxScanStart = performance.now();
     setLoading(true);
@@ -310,19 +316,24 @@ function App() {
                     Check suspicious SMS and WhatsApp messages.
                   </p>
 
-                  <VoiceClip disabled={busy} onUse={text=>updateMessage(text,true)} hasText={!!message.trim()} />
-                  <ScreenshotScanner
+                  <VoiceClip key={voiceKey} disabled={busy} onUse={text=>updateMessage(text,true)}
+                    hasText={!!message.trim()} reviewing={voice} onBusy={setVoiceBusy}
+                    onChangeClip={selected=>{setClipSelected(selected);updateMessage("");}} />
+                  {!clipSelected && !voice && <ScreenshotScanner
                     onExtract={updateMessage}
                     onBusyChange={setOcrBusy}
                     disabled={loading}
-                  />
-
-                  <textarea
-                    aria-label="Suspicious message"
+                  />}
+                  {voice && <label className="voice-review" htmlFor="message-text">Review transcript</label>}
+                  {clipSelected && !voice && <button className="text-button" type="button" disabled={busy}
+                    onClick={()=>{setClipSelected(false);setVoiceKey(k=>k+1);updateMessage("");}}>Remove clip</button>}
+                  {(!clipSelected || voice) && <>
+                  <textarea id="message-text" readOnly={voice && contextualConsent}
+                    aria-label={voice?"Review transcript":"Suspicious message"}
                     placeholder="Paste your message here..."
                     value={message}
                     onChange={(e) =>
-                      updateMessage(e.target.value)
+                      updateMessage(e.target.value,voice)
                     }
                     maxLength={5000}
                     disabled={busy}
@@ -330,7 +341,8 @@ function App() {
                   />
 
                   <div className="input-tools">
-                    <button
+                    {voice || clipSelected ? <button type="button" className="text-button" disabled={busy}
+                      onClick={()=>{setClipSelected(false);updateMessage("");setVoiceKey(k=>k+1)}}>Clear transcript</button> : <button
                       type="button"
                       className="text-button"
                       disabled={busy}
@@ -341,7 +353,7 @@ function App() {
                       }
                     >
                       Try an example
-                    </button>
+                    </button>}
 
                     <span>{message.length}/5000</span>
                   </div>
@@ -350,10 +362,11 @@ function App() {
                     <input type="checkbox" checked={contextualConsent} disabled={busy}
                       onChange={e=>setContextualConsent(e.target.checked)} />
                     <span>
-                      <strong>Use contextual AI (recommended)</strong>
-                      <small>Allow this message's text, with basic masking, to be sent to Groq for analysis. Remove names, private details and secrets first. Without consent, only limited local analysis is available.</small>
+                      <strong>{voice?"Yes, use this text for analysis":"Use contextual AI (recommended)"}</strong>
+                      {voice ? <small>Uncheck to edit. Analyse sends the reviewed text to Groq with basic masking. Remove sensitive details first.</small> : <small>Allow this message's text, with basic masking, to be sent to Groq for analysis. Remove names, private details and secrets first. Without consent, only limited local analysis is available.</small>}
                     </span>
                   </label>
+                  </>}
                 </>
               ) : (
                 <>
@@ -391,12 +404,12 @@ function App() {
                 </>
               )}
 
-              {error && <ScanIssue error={error}/>}
+              {error && <ScanIssue error={error} disabled={needsReview || busy}/>}
               <button
-                hidden={Boolean(error && (error.retry || error.status===401))}
+                hidden={(isMessageMode && clipSelected && !voice) || Boolean(error && (error.retry || error.status===401))}
                 className="primary-button"
                 disabled={
-                  busy || Boolean(error && (error.retry || error.status===401)) ||
+                  busy || needsReview || Boolean(error && (error.retry || error.status===401)) ||
                   !(isMessageMode ? message : url).trim()
                 }
               >

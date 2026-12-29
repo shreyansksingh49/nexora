@@ -1,12 +1,13 @@
 import {jsPDF} from "jspdf";
 export function saveUrlPdf(info,risk,showPath){
  const doc=new jsPDF({unit:"mm",format:"a4"});
+ doc.setProperties({title:"NEXORA | URL analysis report",author:"NEXORA",creator:"NEXORA"});
  const ink=[22,34,42],mute=[74,93,106],silver=[200,216,224];
  const color=({high:[163,49,42],medium:[139,80,8],low:[18,103,81]})[risk.color]||ink;
  let y;
  function header(){
   doc.setFillColor(...ink).rect(0,0,210,26,"F");
-  doc.setTextColor(...silver).setFont("helvetica","bold").setFontSize(16).text("N E X O R A",16,16);
+  doc.setTextColor(...silver).setFont("helvetica","bold").setFontSize(16).text("NEXORA",16,16);
   doc.setFontSize(10).text("URL ANALYSIS   /   PROTOTYPE",194,16,{align:"right"});
   y=36;
  }

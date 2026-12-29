@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import "./ScanIssue.css";
 
-export default function ScanIssue({error}){
+export default function ScanIssue({error,disabled=false}){
   const [left,setLeft]=useState(error.wait);
   useEffect(()=>{
     if(!error.wait)return;
@@ -20,7 +20,7 @@ export default function ScanIssue({error}){
         error.wait?"Too many requests. Your input is still here.":error.message}</p>
     </div>
     {error.status===401 && <a href="#community">Sign in</a>}
-    {(error.retry||error.status===401) && <button type="submit" disabled={left>0}>
+    {(error.retry||error.status===401) && <button type="submit" disabled={disabled||left>0}>
       {left>0?"Retry in "+left+"s":error.status===401?"Scan as guest":"Retry scan"}
     </button>}
   </div>;

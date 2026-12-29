@@ -20,6 +20,8 @@ for (const [message,expected] of cases) {
   catch { throw Error("Real Groq request failed. Check availability, key, quota or timeout."); }
   assert.equal(result.detection_type,"contextual");
   assert.equal(result.verdict,expected);
+  assert(Number.isInteger(result.risk_score) && result.next_step && result.explanation);
+  console.log(result.risk_score+"%",result.explanation,result.indicators,result.next_step);
   console.log("PASS:",expected,Date.now()-start+"ms",message);
 }
 console.log("LIVE GROQ SMOKE TEST PASSED; no deployment changed");
