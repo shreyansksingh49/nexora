@@ -296,6 +296,12 @@ export default function ReportDownload({ result }) {
 
       y += 33;
 
+      if (result.detection_type === "contextual") {
+        paragraph("Detection engine: Contextual AI (Groq)", 10);
+      } else if (result.detection_type === "local_fallback") {
+        paragraph("Detection engine: Limited local detection. Independent verification required.", 10);
+      }
+
       // ML classification card
 
       const score = result.ml_scam_score;

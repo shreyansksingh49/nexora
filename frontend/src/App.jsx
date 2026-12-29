@@ -24,6 +24,7 @@ function App() {
 
   const [mode, setMode] = useState("message");
   const [message, setMessage] = useState("");
+  const [contextualConsent, setContextualConsent] = useState(false);
   const [url, setUrl] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -137,6 +138,7 @@ function App() {
   const [voice,setVoice]=useState(false);
   function updateMessage(value,fromVoice=false) {
     setVoice(fromVoice===true);
+    setContextualConsent(false);
     setMessage(value);
     clearResult();
   }
@@ -148,6 +150,7 @@ function App() {
 
   function changeMode(value) {
     setMode(value);
+    setContextualConsent(false);
     clearResult();
   }
 
@@ -166,7 +169,8 @@ function App() {
       ? "/api/scan/message"
       : "/api/scan/url";
 
-    const body = isMessageMode ? { message,source:voice?"voice":"message" } : { url };
+    const body = isMessageMode ? { message,source:voice?"voice":"message",contextualConsent } : { url };
+    setContextualConsent(false);
 
     try {
       const data = await jsonRequest(`${API_URL}${endpoint}`, {
@@ -341,6 +345,15 @@ function App() {
 
                     <span>{message.length}/5000</span>
                   </div>
+
+                  <label className="nx-cloud-choice">
+                    <input type="checkbox" checked={contextualConsent} disabled={busy}
+                      onChange={e=>setContextualConsent(e.target.checked)} />
+                    <span>
+                      <strong>Use contextual AI (recommended)</strong>
+                      <small>Allow this message's text, with basic masking, to be sent to Groq for analysis. Remove names, private details and secrets first. Without consent, only limited local analysis is available.</small>
+                    </span>
+                  </label>
                 </>
               ) : (
                 <>

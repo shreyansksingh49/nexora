@@ -1,4 +1,5 @@
 import db from "./db.js";
+import { createContextualScanner, groqClient } from "./contextual.js";
 import { prediction, readiness, allowsEngineMode } from "../engine.js";
 import { countScan } from "./analytics.js";
 import { startReputation } from "../urlReputation.js";
@@ -17,6 +18,13 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 secure(app);
 const production = process.env.NODE_ENV === "production";
 const preview = production && process.env.NEXORA_PREVIEW_MODE === "1";
+// Only development/test or an explicitly enabled academic beta can use V6.
+const contextualEnabled = (!production || preview) && process.env.NEXORA_CONTEXTUAL_MODE === "1";
+const key = process.env.GROQ_API_KEY?.trim();
+const contextualScan = createContextualScanner({
+  enabled: contextualEnabled,
+  provider: contextualEnabled && key ? groqClient(key) : undefined,
+});
 const probe = readiness(AI_SERVICE_URL, production, preview);
 app.get("/ready", async (req, res) => {
   try {
@@ -42,7 +50,9 @@ function checkSession(req, res, next) {
 app.post("/api/scan/message", checkSession, async (req, res) => {
   if (!req.is("application/json"))
     return res.status(415).json({ error: "Send JSON." });
-  const { message } = req.body ?? {};
+  const { message, contextualConsent } = req.body ?? {};
+  if (contextualConsent !== undefined && typeof contextualConsent !== "boolean")
+    return res.status(400).json({ error: "Invalid cloud analysis choice." });
 
   if (typeof message !== "string" || !message.trim()) {
     return res.status(400).json({
@@ -57,26 +67,22 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
   }
 
   try {
-    const response = await fetch(`${AI_SERVICE_URL}/predict`, {
-      method: "POST",
-      redirect: "error",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ message }),
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (!response.ok) {
-      return res.status(502).json({
-        error: "AI analysis failed",
+    const result = prediction(await contextualScan(message, contextualConsent, async (timeout) => {
+      const response = await fetch(`${AI_SERVICE_URL}/predict`, {
+        method: "POST",
+        redirect: "error",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+        signal: AbortSignal.timeout(timeout),
       });
-    }
-
-    const result = prediction(await response.json());
-    if (!result || !allowsEngineMode(result.demo, production, preview)) {
+      if (!response.ok) throw Object.assign(new Error("AI analysis failed"), { status: 502 });
+      const local = prediction(await response.json());
+      if (!local || !allowsEngineMode(local.demo, production, preview))
+        throw Object.assign(new Error("Unexpected AI response"), { status: 502 });
+      return local;
+    }));
+    if (!result || !allowsEngineMode(result.demo, production, preview))
       return res.status(502).json({ error: "Unexpected AI response" });
-    }
 
     await countScan(req, result, "message");
     try {
@@ -91,6 +97,8 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
   } catch (error) {
     console.error("AI service unavailable:", error.name);
 
+    if (error.status === 502)
+      return res.status(502).json({ error: "AI analysis failed" });
     if (error.name === "TimeoutError")
       return res.status(504).json({ error: "Message scan timed out." });
     if (error.name === "SyntaxError")

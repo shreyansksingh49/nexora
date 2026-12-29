@@ -27,6 +27,12 @@ export default function AnalysisContent({ result }) {
 
   return (
     <>
+      {result.detection_type === "contextual" && (
+        <span className="engine-badge">● Contextual AI · Groq</span>
+      )}
+      {result.detection_type === "local_fallback" && (
+        <span className="engine-badge">● Limited local detection</span>
+      )}
       {isHybrid && (
         <span className="engine-badge">
           ● Hybrid ML Detection
@@ -41,7 +47,7 @@ export default function AnalysisContent({ result }) {
 
       <div className={`risk-card ${risk.color}`}>
         <small>Risk assessment</small>
-        <h2>{risk.text}</h2>
+        <h2>{result.detection_type === "local_fallback" && result.verdict === "MEDIUM_RISK" ? "Verification needed" : risk.text}</h2>
       </div>
 
       {isHybrid && (
