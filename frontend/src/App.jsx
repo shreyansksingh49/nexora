@@ -267,6 +267,7 @@ function App() {
               Analyse suspicious messages and links before
               you click, reply or pay.
             </p>
+            <p role="note">Academic beta: AI results may be incorrect. Verify independently and never submit passwords, actual OTPs or sensitive personal data.</p>
           </section>
 
           <div className="workspace" id="scanner" aria-label="Scanner" role="region" tabIndex={-1}>

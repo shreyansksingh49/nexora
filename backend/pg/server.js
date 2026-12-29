@@ -1,5 +1,5 @@
 import db from "./db.js";
-import { prediction, readiness } from "../engine.js";
+import { prediction, readiness, allowsEngineMode } from "../engine.js";
 import { countScan } from "./analytics.js";
 import { startReputation } from "../urlReputation.js";
 import { scanURL } from "../urlScanner.js";
@@ -16,7 +16,8 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
 secure(app);
 const production = process.env.NODE_ENV === "production";
-const probe = readiness(AI_SERVICE_URL, production);
+const preview = production && process.env.NEXORA_PREVIEW_MODE === "1";
+const probe = readiness(AI_SERVICE_URL, production, preview);
 app.get("/ready", async (req, res) => {
   try {
     await db.health();
@@ -73,7 +74,7 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
     }
 
     const result = prediction(await response.json());
-    if (!result || (production && result.demo !== false)) {
+    if (!result || !allowsEngineMode(result.demo, production, preview)) {
       return res.status(502).json({ error: "Unexpected AI response" });
     }
 
@@ -82,6 +83,9 @@ app.post("/api/scan/message", checkSession, async (req, res) => {
       await recordAlert(req, result.verdict);
     } catch {
       console.warn("Family alert unavailable");
+    }
+    if (preview && result.demo === true) {
+      result.explanation = "Academic beta: AI results can be wrong. Verify independently. " + result.explanation;
     }
     res.json(result);
   } catch (error) {

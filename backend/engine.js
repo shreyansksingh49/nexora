@@ -19,14 +19,17 @@ export function prediction(d){
  if(out.detection_type==="hybrid"&&(!score(out.ml_scam_score)||!out.ml_prediction||!out.rule_verdict))return null;
  return out;
 }
-export function readiness(origin,production){
+export function allowsEngineMode(demo,production,preview=false){
+ return !production || demo===false || (preview && demo===true);
+}
+export function readiness(origin,production,preview=false){
  let pending,expires=0;
  async function probe(){
   try{
    const r=await fetch(origin+"/",{redirect:"error",signal:AbortSignal.timeout(2500)});
    if(!r.ok){await r.body?.cancel();return false;}
    const d=await r.json();
-   return d?.model_loaded===true&&(!production||d.demo===false);
+   return d?.model_loaded===true&&allowsEngineMode(d.demo,production,preview);
   }catch{return false;}
  }
  return async(req,res)=>{
