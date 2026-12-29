@@ -18,6 +18,10 @@ export default function AnalysisContent({ result }) {
   const risk = getRisk(result.verdict);
   if (result.scanType === "URL") return <UrlReport key={result.scannedAt || result.scanInput} risk={risk} result={result} />;
   const report=messageReport(result);
+  // Separate only the server's beta notice. Keep the original result intact for PDF export.
+  const notice = /^\s*Academic beta:\s*AI results can be wrong\.\s*Verify independently\.?\s*/i;
+  const showBeta = typeof report.why === "string" && notice.test(report.why);
+  const explanation = showBeta ? report.why.replace(notice, "") : report.why;
   const score = result.ml_scam_score;
 
   const isHybrid =
@@ -60,8 +64,30 @@ export default function AnalysisContent({ result }) {
           <p className="model-disclaimer">{report.note}</p>
         </>}
       </div>
+      {showBeta && (
+        <div className="nx-beta-badges" role="note" aria-label="AI safety reminders">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 4 12 0v-6M22 9v7"/>
+            </svg>
+            Academic beta
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3L10.3 4ZM12 9v5m0 3v.1"/>
+            </svg>
+            AI results can be wrong
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 9 3v6q0 7-9 11-9-4-9-11V5l9-3Zm-4 10 3 3 5-6"/>
+            </svg>
+            Verify independently
+          </span>
+        </div>
+      )}
       <h3 className="nx-rating-title">Why this rating?</h3>
-      <p className="nx-rating-reason">{report.why}</p>
+      <p className="nx-rating-reason">{explanation}</p>
 
       <h3>Detected warning signs</h3>
 
