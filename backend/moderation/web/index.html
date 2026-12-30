@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA | Moderation</title><link rel="stylesheet" href="./style.css"><script type="module" src="./ui.js"></script></head>
+<body><header><b>NEXORA</b><span>Moderation</span><button id="out" hidden>Sign out</button></header>
+<main>
+<form id="login"><small>RESTRICTED ACCESS</small><h1>Moderator sign in</h1>
+<p>Use your authorised Community account.</p>
+<label>Username<input name="user" autocomplete="username" required maxlength="24"></label>
+<label>Password<input name="pass" type="password" autocomplete="current-password" required maxlength="128"></label>
+<button class="silver">Sign in ↗</button></form>
+<div id="notice" role="status"></div>
+<section id="desk" hidden><div class="line"><div><small id="name"></small><h1>UPI reports</h1></div><button id="reload">Refresh</button></div>
+<details id="metrics"><summary>Usage &amp; feedback</summary>
+<div id="totals"></div><p id="period"></p>
+<p>Active accounts scanned while signed in today or in the previous 29 UTC days. Scans include guests. Voice means a transcript submitted from the voice tool. High risk is a verdict, not proof of fraud.</p>
+<p>Helpful votes show the latest response per account. Refresh to update.</p></details>
+<p>Only approved reports count in Community. Approval records a reviewed report, not official proof of fraud.</p>
+<nav aria-label="Report filters"><button data-state="pending">Pending<strong></strong></button><button data-state="reviewed">Approved<strong></strong></button><button data-state="rejected">Rejected<strong></strong></button></nav>
+<div id="rows"></div><div class="line"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+</section>
+<dialog id="confirm"><form id="decision">
+<small id="ref"></small><h2 id="title"></h2>
+<p>Decisions are final in this dashboard. Your username, decision, reason and time will be recorded.</p>
+<label>Reason<select id="reason" required></select></label>
+<label id="match">UPI ID from independent evidence<input id="upi" maxlength="256" autocomplete="off" spellcheck="false"></label>
+<p id="caution">A matching ID only links the evidence to this report. Check the evidence separately before approving.</p>
+<div role="alert" id="issue"></div><div class="line"><button type="button" id="cancel">Cancel</button><button class="silver" id="save">Confirm</button></div>
+</form></dialog>
+</main></body></html>

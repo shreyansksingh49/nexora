@@ -1,0 +1,15 @@
+.nx-shell .nx-voice{margin:14px 0;background:linear-gradient(128deg,#1c272d,#101619);border:1px solid #3a4b55;border-radius:14px;padding:14px 16px;min-width:0}
+.nx-voice summary{cursor:pointer;font-weight:500;display:flex;align-items:center;gap:10px}
+.nx-voice summary span{font-size:12px;color:#abc5d4}
+.nx-voice summary small{margin-left:auto;color:#b5c8d2;font-weight:400}
+.nx-voice summary:after{content:"+"}
+.nx-voice[open] summary:after{content:"−"}
+.nx-shell .nx-voice p,.nx-shell .nx-voice label{display:block;font-size:14px;line-height:1.5;color:#bac9d0;margin:12px 0}
+.nx-shell .nx-voice p:empty{display:none}
+.nx-shell .nx-voice :is(input,select,button){width:100%;max-width:100%;background:#0d1418;border:1px solid #3a4a53;color:#e2ebef;padding:11px;margin-top:6px;border-radius:10px;min-height:44px}
+.nx-shell .nx-voice button{background:#29383f}
+.nx-shell .nx-voice button:disabled{opacity:.55;cursor:default}
+.nx-shell .nx-voice input::file-selector-button{color:#cce2ed;background:transparent;border:none;margin-right:8px;padding:0}
+.nx-shell .nx-voice textarea{width:100%;min-height:115px;margin-top:6px;font-size:16px}
+.nx-shell .voice-review{display:block;font-weight:600;margin:10px 0}
+.nx-shell .workspace textarea[readonly]{color:#b7d8cb;border-color:#619e88}

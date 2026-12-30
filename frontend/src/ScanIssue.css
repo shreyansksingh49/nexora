@@ -1,0 +1,5 @@
+.nx-shell .ne-issue{padding:18px;border:1px solid #806647;border-radius:16px;background:linear-gradient(115deg,#322b24,#171c1f);color:#f3d5af;line-height:1.5}
+.nx-shell .ne-issue p{margin:6px 0 12px;color:#d9d5cf;font-size:15px}
+.nx-shell .ne-issue :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:10px 17px;border:1px solid #69777d;border-radius:12px;background:#1a2329;color:#dfecf2;font:500 15px Arial;text-decoration:none;cursor:pointer;margin:4px 8px 0 0}
+.nx-shell .ne-issue button:disabled{opacity:.65;cursor:wait}
+.nx-shell .ne-issue :is(a,button):hover{border-color:#cadce3}

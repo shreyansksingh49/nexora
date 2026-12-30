@@ -1,0 +1,25 @@
+.nx-shell .nr-url{font:400 14px/1.52 "Helvetica Neue",Arial,sans-serif;min-width:0;overflow-wrap:anywhere;color:#d7e1e6}
+.nx-shell .nr-url .risk-card{display:block;text-align:left}
+.nx-shell .nr-url .nr-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.nr-caption span+span{color:#b8c5cb}
+.nx-shell .nr-url p{font-size:14px;line-height:1.55;margin:6px 0 0;color:#c4d0d6}
+.nx-shell .nr-url .nr-sheet{margin-top:16px;padding:16px;border-radius:16px;border:1px solid #38444a;background:radial-gradient(ellipse at 3% 0,#35485250,transparent 55%),#0e1317}
+.nx-shell .nr-url .nr-sheet h3{font-size:16px;margin:0 0 9px;color:#e3ecf0}
+.nr-url dl,.nr-url dd{margin:0}
+.nr-url dl div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;padding:5px 0}
+.nr-url dt{color:#aebdc6;font-size:13px}
+.nr-url dd{margin-left:auto;font-weight:500;color:#edf4f8;max-width:100%;text-align:right;overflow-wrap:anywhere;user-select:text}
+.nr-url .nr-feed,.nr-url .nr-export{border-top:1px solid #ffffff20;margin-top:14px;padding-top:14px}
+.nr-url .nr-feed strong{display:inline-flex;border-radius:7px;background:#ffffff08;border:1px solid currentColor;font-size:13px;padding:3px 9px;font-weight:500}
+.nr-url .nr-hit,.nr-url [role=alert]{color:#ffaba4}
+.nr-url .nr-clear{color:#bad3e4}
+.nr-url .nr-warn{color:#eec78c}
+.nr-url .nr-feed dl{margin-top:8px}
+.nr-url ul{margin:8px 0;padding-left:18px}
+.nr-url li{margin:6px 0}
+.nr-url li::marker{color:#e8bd86}
+.nx-shell .nr-url :is(.nr-note,.nr-export p){color:#b0bdc4;font-size:12.5px}
+.nr-url label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.nx-shell .nr-url input[type=checkbox]{width:17px;min-height:0;height:17px;flex:none;margin:0;accent-color:#a9c5d7}
+.nx-shell .nr-url .nr-download{width:100%;margin-top:12px;min-height:46px;border:1px solid #d4e3eb;border-radius:12px;background:linear-gradient(110deg,#afc1ca,#edf2f5,#aec0ca);font-weight:600;color:#11181c;padding:10px}
+@media(max-width:480px){.nr-url dl div{display:block}.nr-url dd{text-align:left}.nx-shell .nr-url .nr-sheet{padding:13px}}

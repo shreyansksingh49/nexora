@@ -1,0 +1,6 @@
+/model/
+/transformers.min.js
+/ort-wasm-*
+*.part-*
+/base/
+/hi/

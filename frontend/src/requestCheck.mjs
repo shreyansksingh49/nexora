@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {jsonRequest} from "./request.mjs";
+const scan=(opts={})=>jsonRequest("https://test.invalid",{method:"POST"},{kind:"message",...opts});
+const verify=async(status,body,check,options={})=>{
+  let calls=0;
+  globalThis.fetch=async()=>{calls++;return new Response(body,{status,headers:{"Retry-After":"19"}});};
+  await assert.rejects(scan(options),check);
+  assert.equal(calls,1);
+};
+await verify(429,"",e=>e.wait===19 && e.status===429);
+await verify(503,'{"code":"ENGINE_UNAVAILABLE"}',/message scanner/);
+await verify(502,"<html>gateway</html>",/detection engine/);
+await verify(401,"",/Session expired/,{signed:true});
+await verify(200,"<html>gateway</html>",/Unexpected response/);
+await verify(200,'{"verdict":"LOW_RISK"}',/Unexpected response/);
+await verify(400,'{"error":"Invalid input"}',e=>!e.retry && e.message==="Invalid input");
+globalThis.fetch=(_,options)=>new Promise((resolve,reject)=>options.signal.addEventListener("abort",()=>reject(options.signal.reason)));
+await assert.rejects(scan({timeout:10}),/timed out/);
+let calls=0;
+globalThis.fetch=async()=>{calls++;throw new TypeError("fetch failed")};
+await assert.rejects(jsonRequest("https://test.invalid",{method:"POST"},{kind:"report"}),/My reports/);
+assert.equal(calls,1);
+console.log("Request tests passed: timeout, offline transport, invalid results, limits, expired session and no automatic retry.");

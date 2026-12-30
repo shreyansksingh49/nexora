@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "NEXORA Fraud Scanner",
+  "short_name": "NEXORA",
+  "description": "Check messages and links for warning signs of fraud.",
+  "lang": "en-IN",
+  "scope": "/",
+  "start_url": "/?app=1#scanner",
+  "display": "standalone",
+  "theme_color": "#10181d",
+  "background_color": "#0c1115",
+  "icons": [
+    {"src":"/nx-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+    {"src":"/nx-512.png","type":"image/png","sizes":"512x512","purpose":"any"},
+    {"src":"/nx-maskable.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Scan a message","url":"/?app=1#scanner"},
+    {"name":"Family alerts","url":"/?app=1#community"}
+  ]
+}

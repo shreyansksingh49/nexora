@@ -1,0 +1,14 @@
+# NEXORA voice beta
+Run node setupVoice.mjs in frontend after cloning and before the production build. Keep the generated assets out of Git. Serve the versioned voice-v1 directory at the site root, use application/wasm for WASM, and cache the static model files and runtime. The worker and manifest are source files. Test after each update. Vite copies public assets into dist. Serve over HTTPS or localhost. Review upstream licenses and retain attribution and license notices before public distribution.
+
+Upstream: https://huggingface.co/onnx-community/whisper-tiny (quantized OpenAI Whisper multilingual Tiny), https://github.com/openai/whisper (MIT), https://github.com/huggingface/transformers.js (3.8.1, Apache-2.0), https://github.com/microsoft/onnxruntime (MIT). The installer downloads assets from Hugging Face and jsDelivr and checks their contents against the bundled SHA-256 list.
+
+One worker per scanner tab, one job at a time. The browser performs transcription. No speech API key is used. Audio stays in the tab. The transcript becomes a message only after the user chooses it. Analyse Message submits the edited message to the existing server. Clear sensitive details first. The transcript is editable and may be inaccurate. Never rely on this to verify a caller, detect synthetic voices or guarantee payment safety. The scanner uses the existing SMS model. Audit its performance on consented call transcripts and each target language before rollout.
+
+Measure cold and warm performance on target phones and desktops, including low RAM devices. Test noisy calls, Hindi, English, Hinglish and legitimate safety reminders. Compare corrected and raw transcripts, missed scams and false alarms. Track bytes served and rate limits without logging raw speech or transcripts. Repeat on a cold browser cache. Free software still requires static hosting and bandwidth.
+
+The included synthetic test-english.wav uses meSpeak speech for a local test. Reference text: "Your bank account will be blocked. Please send your password immediately." Do not share actual credentials. The file is not copied to the app.
+
+Voice v2 adds the quantized onnx-community/whisper-base model (OpenAI Whisper, MIT) as the default. The first Base load uses about 102 MB with runtime. Tiny remains selectable. A short transcript warning is heuristic only. Users must check all transcripts. Run node setupVoice.mjs before building from a fresh clone.
+
+V3 Hindi beta uses AI4Bharat IndicConformer Hindi CTC via https://huggingface.co/daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8 and ONNX Runtime Web. Run node setupVoice.mjs before build. Model and runtime assets are ignored in Git. Review upstream licenses and notices before distribution. Test target devices, Devanagari classifier support and large-file hosting before launch. Text requires manual confirmation.

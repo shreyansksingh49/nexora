@@ -1,0 +1,17 @@
+.nv-links button,.nv-account button{cursor:pointer;font:inherit;color:#cedde4;border:0;background:none;min-height:44px;padding:8px 14px}
+.nv-links button:hover,.nv-account summary:hover{text-decoration:underline}
+.nv-policy,.nv-account{color:#dce8ee;background:linear-gradient(145deg,#202c33,#101519 70%);border:1px solid #42535c;text-align:left;overflow-wrap:anywhere}
+.nv-policy{margin:auto;width:min(92vw,610px);max-height:84dvh;padding:0 clamp(20px,4vw,36px) 26px;border-radius:23px;overscroll-behavior:contain;font:16px/1.6 Arial,sans-serif}
+.nv-policy::backdrop{background:#05080cce}
+.nv-policy header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#1a2329;padding:8px 0;border-bottom:1px solid #37434a}
+.nv-policy strong{font-size:13px;letter-spacing:.22em}
+.nv-policy h2{font-size:32px;letter-spacing:-.04em;font-weight:400;margin:16px 0}
+.nv-policy h3{font-size:17px;margin:18px 0 4px}
+.nv-policy p,.nv-account p{color:#bdccd4;line-height:1.6;margin:6px 0 12px}
+.nv-account{margin:16px 0;padding:12px 18px;border-radius:18px;min-width:0}
+.nv-account summary{cursor:pointer;padding:10px 0}
+.nv-account :is(input,button,select){display:block;width:100%;min-width:0;margin:10px 0;padding:12px;border:1px solid #40525c;border-radius:12px;background:#11171b;color:#e1eaf0;font:16px/1.4 Arial,sans-serif}
+.nv-account button:hover{background:#26343d}
+.nv-account button.nv-danger{color:#ffb7ae;border-color:#805550}
+.nv-account button:disabled{opacity:.55}
+.nv-account [role=status]:empty{display:none}
